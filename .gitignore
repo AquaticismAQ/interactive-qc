@@ -6,3 +6,6 @@ __pycache__/
 # Machine-local Cargo backend configuration
 /.cargo/config.toml
 /.backends/
+
+# Local Python environment for the optional PySCF backend
+/.venv-pyscf/
