@@ -1,0 +1,147 @@
+{
+  "schema_version": 2,
+  "tool": {
+    "name": "validation_harness",
+    "crate_version": "0.1.0",
+    "purpose": "Environment-gated execution of real-backend single-point calculations for the owner-approved reference cases, reported through the structured validation/screening APIs; execution evidence and screening outcomes only, not scientific validation."
+  },
+  "scope": [
+    "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification.",
+    "Energy scope: same-code, same-method, same-version, same-settings regression at a compatible reference input geometry only; raw total energies are not compared across different implementations or methods.",
+    "Gradient scope: consistency screening between an analytic Cartesian gradient and explicitly protocol-compliant central finite differences only; this is not a force accuracy certification."
+  ],
+  "limitations": [
+    "A successful backend discovery, probe or single-point calculation is execution evidence only; it is not scientific validation of the backend, the method or any numerical result.",
+    "A `pass` status in any screening section is a provisional screening outcome for the specified reference cases only, not a scientific accuracy certification and not a claim of transferability.",
+    "Geometry screening here compares the reference-case input construction with itself; it validates input fidelity only and can never be evidence of correct backend geometry prediction.",
+    "Energy regression was not performed: no vetted same-code same-method same-version same-settings references were supplied.",
+    "Finite-difference execution rows are evidence that displaced calculations were attempted or explicitly not attempted; they are not force accuracy validation, and missing/nonconverged/malformed evidence prevents numerical comparison.",
+    "xTB finite-difference execution uses the owner-approved explicit --acc 0.01 protocol setting for central and displaced points, plus explicit --parallel 1 and --etemp 300 execution provenance. xtb documents --acc as controlling integral screening thresholds and SCC convergence criteria, with lower values tighter. A direct pinned native xtb 6.8.0 GFN2-xTB setup printout for this exact accuracy reports integral cutoff 25.0, integral neglect 0.0, SCF convergence 1.0e-8 Eh, and wavefunction convergence 2.0e-7 e; these are execution-provenance implications, not validated accuracy. The settings map remains incomplete because internal xTB, math-library and operating-system details are not fully controlled or reported."
+  ],
+  "gate": {
+    "environment_variable": "CHEMPROJ_RUN_REAL_BACKEND_VALIDATION",
+    "required_value": "1",
+    "enabled": true,
+    "observed_state": "exactly-1",
+    "effect": "Gate enabled: CHEMPROJ_RUN_REAL_BACKEND_VALIDATION is exactly `1`, so real backend discovery, probe and calculation subprocess work was permitted for this run."
+  },
+  "backend": {
+    "requested": "xtb",
+    "status": "discovery-error",
+    "note": "Probe success is installation/execution evidence only; it is not scientific validation of the backend or of any calculation result.",
+    "descriptor": null,
+    "error": {
+      "classification": "unavailable",
+      "message": "backend unavailable: native xtb 6.8.0 executable was not found in 40 PATH candidate location(s), and staged fallback candidates [`C:\\Users\\aquat\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{83cdb81f-088e-4cd3-920d-2c82f98388f4}\\chemproj\\backends\\xtb-6.8.0\\bin\\xtb.exe`, `C:\\Users\\aquat\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{83cdb81f-088e-4cd3-920d-2c82f98388f4}\\chemproj\\backends\\xtb-6.8.0\\stage\\bin\\xtb.exe`] were absent or not executable; set CHEMPROJ_XTB_EXE to the official native xtb executable or place it on PATH. No PySCF or other-backend fallback was attempted"
+    },
+    "validation_numerical_settings": null,
+    "validation_configuration_note": null
+  },
+  "cases_not_run_reason": "backend discovery or validation numerical configuration failed; no probe was attempted and no reference cases were executed",
+  "cases": [],
+  "energy_regression": {
+    "status": "not-performed",
+    "vetted_references_supplied": 0,
+    "reasons": [
+      "No vetted same-code, same-method, same-version, same-settings energy-regression references were supplied to this harness; an empty energy-reference slice is passed to validate_single_point_against_compatible_cases for every case.",
+      "The static reference cases deliberately ship no raw total-energy accuracy references, and this harness does not invent, download or derive any."
+    ],
+    "limitations": [
+      "A passing same-code energy regression detects numerical change only for the vetted reference point; it does not establish absolute or relative energy accuracy.",
+      "Because no regression was performed, nothing in this report is evidence about total-energy correctness in either direction."
+    ],
+    "scope": "Energy scope: same-code, same-method, same-version, same-settings regression at a compatible reference input geometry only; raw total energies are not compared across different implementations or methods."
+  },
+  "finite_difference": {
+    "status": "not-comparable",
+    "displaced_points_planned": 0,
+    "displaced_points_executed": 0,
+    "displaced_points_successful": 0,
+    "cases_with_finite_difference_evidence": 0,
+    "cases_with_complete_execution": 0,
+    "cases_with_numeric_screening": 0,
+    "case_outcomes": [],
+    "reasons": [
+      "No reference cases were executed because backend discovery or probing did not produce a usable backend; consequently no displaced points were attempted.",
+      "xTB numerical comparison is attempted only when the complete displaced energy vector exists; even then exact owner-approved protocol metadata (central differences, displacement exactly 0.001 bohr, pinned native xtb 6.8.0, GFN2-xTB, and explicit --acc exactly 0.01) must pass before any numeric pass/fail is asserted."
+    ],
+    "limitations": [
+      "A passing finite-difference screen checks internal numerical consistency at the tested geometry; it does not certify force accuracy at other geometries or for other electronic states.",
+      "Displaced-point execution evidence is not evidence about gradient or force correctness by itself; only an explicitly comparable complete protocol-compliant numerical screen can produce a screening pass/fail.",
+      "The harness does not execute later planned displaced points after the first missing or unusable evidence row, so unexecuted rows are explicit evidence gaps rather than omitted data."
+    ],
+    "scope": "Gradient scope: consistency screening between an analytic Cartesian gradient and explicitly protocol-compliant central finite differences only; this is not a force accuracy certification.",
+    "pyscf_metadata_assessment": null,
+    "xtb_metadata_assessment": {
+      "status": "not-comparable",
+      "checks": [
+        {
+          "requirement": "scheme",
+          "expected": "central",
+          "actual": null,
+          "status": "not-comparable",
+          "reason": "finite-difference scheme metadata is missing"
+        },
+        {
+          "requirement": "displacement",
+          "expected": "1.00000000000000002e-3 bohr",
+          "actual": null,
+          "status": "not-comparable",
+          "reason": "finite-difference displacement metadata is missing"
+        },
+        {
+          "requirement": "scc-accuracy",
+          "expected": "--acc exactly 1.00000000000000002e-2",
+          "actual": null,
+          "status": "not-comparable",
+          "reason": "xTB SCC accuracy metadata is missing"
+        },
+        {
+          "requirement": "scc-accuracy-explicit",
+          "expected": "explicit --acc present",
+          "actual": null,
+          "status": "not-comparable",
+          "reason": "xTB --acc explicitness metadata is missing"
+        },
+        {
+          "requirement": "backend-kind",
+          "expected": "xtb",
+          "actual": null,
+          "status": "not-comparable",
+          "reason": "backend-kind metadata is missing"
+        },
+        {
+          "requirement": "backend-version",
+          "expected": "6.8.0",
+          "actual": null,
+          "status": "not-comparable",
+          "reason": "xTB backend-version metadata is missing"
+        },
+        {
+          "requirement": "method-name",
+          "expected": "GFN2-xTB",
+          "actual": null,
+          "status": "not-comparable",
+          "reason": "xTB method-name metadata is missing"
+        }
+      ],
+      "reasons": [
+        "Scheme: finite-difference scheme metadata is missing",
+        "Displacement: finite-difference displacement metadata is missing",
+        "SccAccuracy: xTB SCC accuracy metadata is missing",
+        "SccAccuracyExplicit: xTB --acc explicitness metadata is missing",
+        "BackendKind: backend-kind metadata is missing",
+        "BackendVersion: xTB backend-version metadata is missing",
+        "MethodName: xTB method-name metadata is missing"
+      ],
+      "limitations": [
+        "A passing finite-difference screen checks internal numerical consistency at the tested geometry; it does not certify force accuracy at other geometries or for other electronic states.",
+        "Metadata only: central-difference xTB validation requires displacement exactly 0.001 bohr, pinned native xtb 6.8.0, GFN2-xTB, and explicit --acc exactly 0.01 for central and displaced points; --acc 0.0001 is tighter but is not this exact owner-approved protocol. xtb documents --acc as controlling integral screening thresholds and SCC convergence criteria, with lower values tighter; that execution metadata is not scientific validation.",
+        "xTB protocol metadata compliance does not execute or validate a backend calculation; it only establishes whether supplied finite-difference evidence has the required provenance.",
+        "The executable path is installation-specific probe provenance rather than part of this backend/version/method protocol identity; it must be reported by the harness separately."
+      ],
+      "scope": "Gradient scope: consistency screening between an analytic Cartesian gradient and explicitly protocol-compliant central finite differences only; this is not a force accuracy certification.",
+      "note": "Assessment of the exact finite-difference run metadata supplied with this report against the owner-approved xTB protocol requirements (central scheme, exact displacement, pinned native xtb 6.8.0, GFN2-xTB, and explicit --acc exactly 0.01); metadata compliance is necessary for comparability but is not scientific validation."
+    }
+  }
+}

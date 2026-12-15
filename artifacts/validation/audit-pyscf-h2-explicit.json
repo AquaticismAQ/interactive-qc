@@ -1,0 +1,1170 @@
+{
+  "schema_version": 2,
+  "tool": {
+    "name": "validation_harness",
+    "crate_version": "0.1.0",
+    "purpose": "Environment-gated execution of real-backend single-point calculations for the owner-approved reference cases, reported through the structured validation/screening APIs; execution evidence and screening outcomes only, not scientific validation."
+  },
+  "scope": [
+    "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification.",
+    "Energy scope: same-code, same-method, same-version, same-settings regression at a compatible reference input geometry only; raw total energies are not compared across different implementations or methods.",
+    "Gradient scope: consistency screening between an analytic Cartesian gradient and explicitly protocol-compliant central finite differences only; this is not a force accuracy certification."
+  ],
+  "limitations": [
+    "A successful backend discovery, probe or single-point calculation is execution evidence only; it is not scientific validation of the backend, the method or any numerical result.",
+    "A `pass` status in any screening section is a provisional screening outcome for the specified reference cases only, not a scientific accuracy certification and not a claim of transferability.",
+    "Geometry screening here compares the reference-case input construction with itself; it validates input fidelity only and can never be evidence of correct backend geometry prediction.",
+    "Energy regression was not performed: no vetted same-code same-method same-version same-settings references were supplied.",
+    "Finite-difference execution rows are evidence that displaced calculations were attempted or explicitly not attempted; they are not force accuracy validation, and missing/nonconverged/malformed evidence prevents numerical comparison.",
+    "PySCF finite-difference execution uses grid level 5, conv_tol 1e-9 hartree, grid_response=true and no DFT grid pruning through the adapter's validated finite-difference configuration; the structured settings map is exact for the adapter-exposed execution controls but remains incomplete because other PySCF, math-library and operating-system numerical details are not fully controlled or reported."
+  ],
+  "gate": {
+    "environment_variable": "CHEMPROJ_RUN_REAL_BACKEND_VALIDATION",
+    "required_value": "1",
+    "enabled": true,
+    "observed_state": "exactly-1",
+    "effect": "Gate enabled: CHEMPROJ_RUN_REAL_BACKEND_VALIDATION is exactly `1`, so real backend discovery, probe and calculation subprocess work was permitted for this run."
+  },
+  "backend": {
+    "requested": "pyscf",
+    "status": "probe-success",
+    "note": "Probe success is installation/execution evidence only; it is not scientific validation of the backend or of any calculation result.",
+    "descriptor": {
+      "kind": "pyscf",
+      "backend_version": "2.15.1",
+      "method_name": "B3LYP/def2-SVP",
+      "method_version": "PySCF xc='b3lyp', basis='def2-SVP', RKS/UKS, configured numerics: grid level 5, grids.prune=None, grid_response=true, scf conv_tol=1e-9 hartree, max_cycle=100, max_memory_mb=1000, omp_threads=1, worker protocol 2; PySCF core Apache-2.0; implementation probe only, not numerical validation",
+      "executable": "C:\\Users\\aquat\\AppData\\Local\\chemproj\\backends\\pyscf-2.15.1\\Scripts\\python.exe"
+    },
+    "error": null,
+    "validation_numerical_settings": {
+      "pyscf.dft_grid.grid_response": "true",
+      "pyscf.dft_grid.level": "5",
+      "pyscf.dft_grid.prune": "None",
+      "pyscf.max_memory_mb": "1000",
+      "pyscf.omp_threads": "1",
+      "pyscf.scf.conv_tol": "1e-9",
+      "pyscf.scf.max_cycle": "100"
+    },
+    "validation_configuration_note": "PySCF validation execution configuration: finite-difference screening numerics grid level 5 (minimum 5), conv_tol 1e-9 hartree (upper bound 1e-9), no DFT grid pruning, grid_response=true; worker protocol pyscf-worker-json/2 requires exact complete input echo plus exact method/grid/SCF/resource echo before output acceptance; other adapter settings remain the validated immutable discovery configuration."
+  },
+  "cases_not_run_reason": null,
+  "cases": [
+    {
+      "case_id": "H2",
+      "case_name": "molecular hydrogen",
+      "case_phase": "gas phase",
+      "request": {
+        "atom_count": 2,
+        "atom_ids_in_order": [
+          1,
+          2
+        ],
+        "elements_in_order": [
+          "H",
+          "H"
+        ],
+        "positions_angstrom_in_order": [
+          [
+            0.0,
+            0.0,
+            -0.3705
+          ],
+          [
+            0.0,
+            0.0,
+            0.3705
+          ]
+        ],
+        "total_charge_e": 0,
+        "multiplicity": 1,
+        "construction_note": "positions are angstroms exactly as tabulated in the static reference case; atom ids are the stable nonzero values 1..=n in reference input order; charge/multiplicity are the case's electronic-state input metadata"
+      },
+      "calculation": {
+        "status": "success",
+        "wall_time_ms": 2866,
+        "error": null,
+        "request_construction_error": null,
+        "output": {
+          "energy_hartree": -1.173524912546469,
+          "gradient_rows_hartree_per_bohr": 2,
+          "gradient_hartree_per_bohr": [
+            [
+              5.539596609273801e-17,
+              7.340414077482649e-18,
+              0.014488785174016916
+            ],
+            [
+              -5.5395966092737284e-17,
+              -7.340414077482284e-18,
+              -0.014488785174016972
+            ]
+          ],
+          "converged": true,
+          "backend_version": "2.15.1",
+          "method_name": "B3LYP/def2-SVP",
+          "method_version": "PySCF xc='b3lyp'; RKS; basis='def2-SVP'; configured numerics: grid level 5, grids.prune=None, grid_response=true, scf conv_tol=1e-9 hartree, max_cycle=100, max_memory_mb=1000, omp_threads=1; worker protocol 2; execution provenance, not numerical validation",
+          "diagnostics": [
+            "implementation: PySCF 2.15.1 through pyscf-worker-json/2; PySCF core is Apache-2.0; no scientific validation is claimed",
+            "python/worker paths diagnostic-only (worker-reported, not validated against adapter configuration): CPython 3.13.7 at `C:\\Users\\aquat\\AppData\\Local\\chemproj\\backends\\pyscf-2.15.1\\Scripts\\python.exe`; worker `C:\\Users\\aquat\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{6c766e09-9cbd-4197-8b01-8e6e60108892}\\Temp\\.tmpWyJ8fe\\pyscf_worker.py`; platform Windows-11-10.0.26200-SP0",
+            "scf: RKS converged in 5 cycles with conv_tol=0.000000001 and max_cycle=100",
+            "resources: max_memory_mb=1000 passed to PySCF; omp_threads=1 propagated explicitly (not a guaranteed peak-memory proof)",
+            "spin diagnostic: worker-reported PySCF spin_square <S^2>=0 multiplicity=1; diagnostic only beyond finite/range shape validation, not validated as a pure-spin multiplicity because UKS spin contamination is physically real",
+            "bond orders: Mayer bond-order matrix computed by the pinned worker from PySCF density/overlap matrices using symmetric-by-construction unordered atom-pair evaluation; optional analysis values are not validated chemical bond orders",
+            "process: exited with exit code: 0 in 2.862 s; worker-reported elapsed 2.604 s"
+          ]
+        }
+      },
+      "usability": {
+        "status": "pass",
+        "converged": true,
+        "shape_and_finite_values_valid": true,
+        "reasons": [],
+        "limitations": [
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      },
+      "geometry": {
+        "status": "pass",
+        "case_id": "H2",
+        "reference_kind": "re",
+        "reference_note": "CCCBDB labels the H-H internal-coordinate entry as re. The reference case uses the owner-approved tabulated value 0.741 Å exactly; no energy accuracy reference is implied.",
+        "reference_source_labels": [
+          "CCCBDB H2 experimental geometry entry",
+          "underlying reference"
+        ],
+        "observed_geometry_kind": "reference input construction",
+        "kind_compatibility": "compatible",
+        "groups": [
+          {
+            "label": "H-H bond length",
+            "kind": "bond-length",
+            "unit": "angstrom",
+            "reference_value": 0.741,
+            "reference_value_status": "directly reported reference value",
+            "screening_limit": 0.03,
+            "values": [
+              0.741
+            ],
+            "max_abs_deviation": 0.0,
+            "max_pairwise_spread": 0.0,
+            "within_screening_limit": true,
+            "status": "pass",
+            "extraction_error": null,
+            "reasons": [],
+            "limitations": [
+              "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables."
+            ],
+            "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+          }
+        ],
+        "reasons": [],
+        "limitations": [
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "CCCBDB labels the H-H internal-coordinate entry as re. The reference case uses the owner-approved tabulated value 0.741 Å exactly; no energy accuracy reference is implied.",
+          "Reference-input coordinates check construction/input fidelity only; a single-point backend does not predict a geometry by reproducing its input."
+        ],
+        "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+      },
+      "provenance": {
+        "backend_kind": "pyscf",
+        "backend_version": {
+          "state": "value",
+          "value": "2.15.1"
+        },
+        "method_name": {
+          "state": "value",
+          "value": "B3LYP/def2-SVP"
+        },
+        "basis_name": {
+          "state": "value",
+          "value": "def2-SVP"
+        },
+        "method_version": {
+          "state": "value",
+          "value": "PySCF xc='b3lyp'; RKS; basis='def2-SVP'; configured numerics: grid level 5, grids.prune=None, grid_response=true, scf conv_tol=1e-9 hartree, max_cycle=100, max_memory_mb=1000, omp_threads=1; worker protocol 2; execution provenance, not numerical validation"
+        },
+        "numerical_settings": {
+          "pyscf.dft_grid.grid_response": "true",
+          "pyscf.dft_grid.level": "5",
+          "pyscf.dft_grid.prune": "None",
+          "pyscf.max_memory_mb": "1000",
+          "pyscf.omp_threads": "1",
+          "pyscf.scf.conv_tol": "1e-9",
+          "pyscf.scf.max_cycle": "100"
+        },
+        "numerical_settings_complete": false,
+        "construction_note": "Constructed with BackendRunProvenance::from_output plus the documented adapter-fixed basis def2-SVP and the exact finite-difference execution numerical settings captured from the configured PySCF adapter; numerical settings are explicitly NOT complete because the adapter does not pin or report every numerically relevant PySCF/library/OS setting."
+      },
+      "observed_provenance_validation": {
+        "status": "warning",
+        "reasons": [
+          "numerically relevant settings are not explicitly complete"
+        ],
+        "limitations": [
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability."
+        ],
+        "scope": "Provenance scope: exact metadata compatibility only; compatible provenance does not imply scientific accuracy."
+      },
+      "aggregate": {
+        "status": "warning",
+        "case_id": "H2",
+        "compatible_case_report_count": 1,
+        "input_compatibility": {
+          "status": "pass",
+          "case_id": "H2",
+          "atom_count_match": true,
+          "element_sequence_match": true,
+          "atomic_number_sequence_match": true,
+          "charge_match": true,
+          "multiplicity_match": true,
+          "finite_positions": true,
+          "reasons": [],
+          "limitations": [
+            "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+            "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+            "Exact reference atom ordering is required because observable indices are defined in that order."
+          ],
+          "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+        },
+        "output_validation_status": "pass",
+        "observed_provenance_status": "warning",
+        "geometry_validation_status": "pass",
+        "energy_regression": "not-performed-no-vetted-reference-supplied",
+        "limitations": [
+          "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification.",
+          "No part of this report is a broad scientific accuracy certification or a claim of transferability beyond the explicitly screened case.",
+          "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+          "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+          "Exact reference atom ordering is required because observable indices are defined in that order.",
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy.",
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability.",
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "CCCBDB labels the H-H internal-coordinate entry as re. The reference case uses the owner-approved tabulated value 0.741 Å exactly; no energy accuracy reference is implied.",
+          "Reference-input coordinates check construction/input fidelity only; a single-point backend does not predict a geometry by reproducing its input.",
+          "No vetted same-code regression energy reference was supplied, so energy regression was not performed."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      },
+      "finite_difference": {
+        "validation_status": "pass",
+        "execution_completion": "complete",
+        "plan_matches_request": true,
+        "termination_reason": null,
+        "planned_evaluation_count": 12,
+        "attempted_evaluation_count": 12,
+        "successful_evaluation_count": 12,
+        "backend_error_evaluation_count": 0,
+        "unusable_output_evaluation_count": 0,
+        "input_construction_error_evaluation_count": 0,
+        "not_executed_evaluation_count": 0,
+        "protocol": {
+          "scheme": "central",
+          "displacement_bohr": 0.001,
+          "displacement_angstrom": 0.000529177210903,
+          "input_coordinate_unit": "angstrom",
+          "energy_unit": "hartree",
+          "derivative_unit": "hartree/bohr",
+          "evaluation_ordering": "atom index ascending; Cartesian x,y,z; positive displacement immediately followed by negative displacement; sequential fail-fast execution",
+          "backend_specific_protocol": "owner-approved-pyscf-protocol-metadata",
+          "backend_specific_protocol_note": "PySCF comparability requires central differences, displacement exactly 1.00000000000000002e-3 bohr, finite positive SCF conv_tol <= 1e-9 hartree, DFT grid level >= 5, and no grid pruning. Metadata compliance is necessary but is not scientific validation."
+        },
+        "plan": {
+          "atom_count": 2,
+          "evaluation_count": 12,
+          "execution_policy": "sequential-fail-fast-all-planned-rows-preserved"
+        },
+        "run_metadata": {
+          "scheme": "central",
+          "displacement_bohr": 0.001,
+          "scf_conv_tol_hartree": 1e-9,
+          "dft_grid_level": 5,
+          "dft_grid_pruning_policy": "no pruning"
+        },
+        "xtb_run_metadata": null,
+        "numerical_settings": {
+          "pyscf.dft_grid.grid_response": "true",
+          "pyscf.dft_grid.level": "5",
+          "pyscf.dft_grid.prune": "None",
+          "pyscf.max_memory_mb": "1000",
+          "pyscf.omp_threads": "1",
+          "pyscf.scf.conv_tol": "1e-9",
+          "pyscf.scf.max_cycle": "100"
+        },
+        "numerical_settings_complete": false,
+        "pyscf_metadata_assessment": {
+          "status": "pass",
+          "checks": [
+            {
+              "requirement": "scheme",
+              "expected": "central",
+              "actual": "central",
+              "status": "pass",
+              "reason": "metadata requirement satisfied"
+            },
+            {
+              "requirement": "displacement",
+              "expected": "1.00000000000000002e-3 bohr",
+              "actual": "1.00000000000000002e-3 bohr",
+              "status": "pass",
+              "reason": "metadata requirement satisfied"
+            },
+            {
+              "requirement": "scf-tolerance",
+              "expected": "0 < conv_tol <= 1.000e-9 hartree",
+              "actual": "1.000e-9 hartree",
+              "status": "pass",
+              "reason": "metadata requirement satisfied"
+            },
+            {
+              "requirement": "dft-grid-level",
+              "expected": "grid level >= 5",
+              "actual": "5",
+              "status": "pass",
+              "reason": "metadata requirement satisfied"
+            },
+            {
+              "requirement": "dft-grid-pruning",
+              "expected": "no pruning",
+              "actual": "no pruning",
+              "status": "pass",
+              "reason": "metadata requirement satisfied"
+            }
+          ],
+          "reasons": [],
+          "limitations": [
+            "A passing finite-difference screen checks internal numerical consistency at the tested geometry; it does not certify force accuracy at other geometries or for other electronic states.",
+            "Metadata only: central-difference PySCF validation requires displacement 0.001 bohr, SCF conv_tol <= 1e-9, DFT grid level >= 5, and no grid pruning; backend execution is not implemented in this module.",
+            "Protocol metadata compliance does not execute or validate a backend calculation; it only establishes whether supplied finite-difference evidence has the required provenance."
+          ],
+          "scope": "Gradient scope: consistency screening between an analytic Cartesian gradient and explicitly protocol-compliant central finite differences only; this is not a force accuracy certification.",
+          "note": "Assessment of the exact finite-difference run metadata supplied with this report against the owner-approved PySCF protocol requirements; metadata compliance is necessary for comparability but is not scientific validation."
+        },
+        "xtb_metadata_assessment": null,
+        "evaluation_rows": [
+          {
+            "evaluation_index": 0,
+            "atom_index": 0,
+            "atom_id": 1,
+            "element_symbol": "H",
+            "component_index": 0,
+            "component": "x",
+            "direction": "positive",
+            "signed_displacement_bohr": 0.001,
+            "signed_displacement_angstrom": 0.000529177210903,
+            "positions_angstrom_in_order": [
+              [
+                0.000529177210903,
+                0.0,
+                -0.3705
+              ],
+              [
+                0.0,
+                0.0,
+                0.3705
+              ]
+            ],
+            "execution_state": "success",
+            "wall_time_ms": 2555,
+            "energy_hartree": -1.1735249177199485,
+            "output": {
+              "energy_hartree": -1.1735249177199485,
+              "gradient_hartree_per_bohr": [
+                [
+                  -0.000010346903458011635,
+                  -3.0744836974091818e-18,
+                  0.014488634335497463
+                ],
+                [
+                  0.000010346903458011635,
+                  3.0744836974091455e-18,
+                  -0.014488634335497408
+                ]
+              ],
+              "converged": true,
+              "backend_version": "2.15.1",
+              "method_name": "B3LYP/def2-SVP",
+              "method_version": "PySCF xc='b3lyp'; RKS; basis='def2-SVP'; configured numerics: grid level 5, grids.prune=None, grid_response=true, scf conv_tol=1e-9 hartree, max_cycle=100, max_memory_mb=1000, omp_threads=1; worker protocol 2; execution provenance, not numerical validation"
+            },
+            "output_usability": {
+              "status": "pass",
+              "converged": true,
+              "shape_and_finite_values_valid": true,
+              "reasons": []
+            },
+            "backend_error": null,
+            "included_in_complete_energy_vector": true,
+            "reasons": []
+          },
+          {
+            "evaluation_index": 1,
+            "atom_index": 0,
+            "atom_id": 1,
+            "element_symbol": "H",
+            "component_index": 0,
+            "component": "x",
+            "direction": "negative",
+            "signed_displacement_bohr": -0.001,
+            "signed_displacement_angstrom": -0.000529177210903,
+            "positions_angstrom_in_order": [
+              [
+                -0.000529177210903,
+                0.0,
+                -0.3705
+              ],
+              [
+                0.0,
+                0.0,
+                0.3705
+              ]
+            ],
+            "execution_state": "success",
+            "wall_time_ms": 2381,
+            "energy_hartree": -1.173524917719948,
+            "output": {
+              "energy_hartree": -1.173524917719948,
+              "gradient_hartree_per_bohr": [
+                [
+                  0.000010346903457971086,
+                  5.816283975255977e-17,
+                  0.014488634335496242
+                ],
+                [
+                  -0.000010346903457971086,
+                  -5.81628397525596e-17,
+                  -0.014488634335496298
+                ]
+              ],
+              "converged": true,
+              "backend_version": "2.15.1",
+              "method_name": "B3LYP/def2-SVP",
+              "method_version": "PySCF xc='b3lyp'; RKS; basis='def2-SVP'; configured numerics: grid level 5, grids.prune=None, grid_response=true, scf conv_tol=1e-9 hartree, max_cycle=100, max_memory_mb=1000, omp_threads=1; worker protocol 2; execution provenance, not numerical validation"
+            },
+            "output_usability": {
+              "status": "pass",
+              "converged": true,
+              "shape_and_finite_values_valid": true,
+              "reasons": []
+            },
+            "backend_error": null,
+            "included_in_complete_energy_vector": true,
+            "reasons": []
+          },
+          {
+            "evaluation_index": 2,
+            "atom_index": 0,
+            "atom_id": 1,
+            "element_symbol": "H",
+            "component_index": 1,
+            "component": "y",
+            "direction": "positive",
+            "signed_displacement_bohr": 0.001,
+            "signed_displacement_angstrom": 0.000529177210903,
+            "positions_angstrom_in_order": [
+              [
+                0.0,
+                0.000529177210903,
+                -0.3705
+              ],
+              [
+                0.0,
+                0.0,
+                0.3705
+              ]
+            ],
+            "execution_state": "success",
+            "wall_time_ms": 2318,
+            "energy_hartree": -1.1735249177199494,
+            "output": {
+              "energy_hartree": -1.1735249177199494,
+              "gradient_hartree_per_bohr": [
+                [
+                  -1.434757072548869e-17,
+                  -0.000010346903458047793,
+                  0.014488634335497519
+                ],
+                [
+                  1.4347570725488604e-17,
+                  0.000010346903458047848,
+                  -0.014488634335497852
+                ]
+              ],
+              "converged": true,
+              "backend_version": "2.15.1",
+              "method_name": "B3LYP/def2-SVP",
+              "method_version": "PySCF xc='b3lyp'; RKS; basis='def2-SVP'; configured numerics: grid level 5, grids.prune=None, grid_response=true, scf conv_tol=1e-9 hartree, max_cycle=100, max_memory_mb=1000, omp_threads=1; worker protocol 2; execution provenance, not numerical validation"
+            },
+            "output_usability": {
+              "status": "pass",
+              "converged": true,
+              "shape_and_finite_values_valid": true,
+              "reasons": []
+            },
+            "backend_error": null,
+            "included_in_complete_energy_vector": true,
+            "reasons": []
+          },
+          {
+            "evaluation_index": 3,
+            "atom_index": 0,
+            "atom_id": 1,
+            "element_symbol": "H",
+            "component_index": 1,
+            "component": "y",
+            "direction": "negative",
+            "signed_displacement_bohr": -0.001,
+            "signed_displacement_angstrom": -0.000529177210903,
+            "positions_angstrom_in_order": [
+              [
+                0.0,
+                -0.000529177210903,
+                -0.3705
+              ],
+              [
+                0.0,
+                0.0,
+                0.3705
+              ]
+            ],
+            "execution_state": "success",
+            "wall_time_ms": 2303,
+            "energy_hartree": -1.1735249177199485,
+            "output": {
+              "energy_hartree": -1.1735249177199485,
+              "gradient_hartree_per_bohr": [
+                [
+                  3.302796517058957e-18,
+                  0.000010346903458029145,
+                  0.01448863433549702
+                ],
+                [
+                  -3.3027965170589607e-18,
+                  -0.000010346903458029254,
+                  -0.014488634335497186
+                ]
+              ],
+              "converged": true,
+              "backend_version": "2.15.1",
+              "method_name": "B3LYP/def2-SVP",
+              "method_version": "PySCF xc='b3lyp'; RKS; basis='def2-SVP'; configured numerics: grid level 5, grids.prune=None, grid_response=true, scf conv_tol=1e-9 hartree, max_cycle=100, max_memory_mb=1000, omp_threads=1; worker protocol 2; execution provenance, not numerical validation"
+            },
+            "output_usability": {
+              "status": "pass",
+              "converged": true,
+              "shape_and_finite_values_valid": true,
+              "reasons": []
+            },
+            "backend_error": null,
+            "included_in_complete_energy_vector": true,
+            "reasons": []
+          },
+          {
+            "evaluation_index": 4,
+            "atom_index": 0,
+            "atom_id": 1,
+            "element_symbol": "H",
+            "component_index": 2,
+            "component": "z",
+            "direction": "positive",
+            "signed_displacement_bohr": 0.001,
+            "signed_displacement_angstrom": 0.000529177210903,
+            "positions_angstrom_in_order": [
+              [
+                0.0,
+                0.0,
+                -0.369970822789097
+              ],
+              [
+                0.0,
+                0.0,
+                0.3705
+              ]
+            ],
+            "execution_state": "success",
+            "wall_time_ms": 2253,
+            "energy_hartree": -1.1735102174906138,
+            "output": {
+              "energy_hartree": -1.1735102174906138,
+              "gradient_hartree_per_bohr": [
+                [
+                  2.748406766911349e-17,
+                  3.188917508113704e-18,
+                  0.014901553432444536
+                ],
+                [
+                  -2.748406766911383e-17,
+                  -3.188917508113733e-18,
+                  -0.014901553432444148
+                ]
+              ],
+              "converged": true,
+              "backend_version": "2.15.1",
+              "method_name": "B3LYP/def2-SVP",
+              "method_version": "PySCF xc='b3lyp'; RKS; basis='def2-SVP'; configured numerics: grid level 5, grids.prune=None, grid_response=true, scf conv_tol=1e-9 hartree, max_cycle=100, max_memory_mb=1000, omp_threads=1; worker protocol 2; execution provenance, not numerical validation"
+            },
+            "output_usability": {
+              "status": "pass",
+              "converged": true,
+              "shape_and_finite_values_valid": true,
+              "reasons": []
+            },
+            "backend_error": null,
+            "included_in_complete_energy_vector": true,
+            "reasons": []
+          },
+          {
+            "evaluation_index": 5,
+            "atom_index": 0,
+            "atom_id": 1,
+            "element_symbol": "H",
+            "component_index": 2,
+            "component": "z",
+            "direction": "negative",
+            "signed_displacement_bohr": -0.001,
+            "signed_displacement_angstrom": -0.000529177210903,
+            "positions_angstrom_in_order": [
+              [
+                0.0,
+                0.0,
+                -0.371029177210903
+              ],
+              [
+                0.0,
+                0.0,
+                0.3705
+              ]
+            ],
+            "execution_state": "success",
+            "wall_time_ms": 2325,
+            "energy_hartree": -1.1735391955140013,
+            "output": {
+              "energy_hartree": -1.1735391955140013,
+              "gradient_hartree_per_bohr": [
+                [
+                  -2.2395007856028876e-17,
+                  3.925232188453717e-17,
+                  0.014077376022881394
+                ],
+                [
+                  2.2395007856028608e-17,
+                  -3.9252321884536765e-17,
+                  -0.01407737602288156
+                ]
+              ],
+              "converged": true,
+              "backend_version": "2.15.1",
+              "method_name": "B3LYP/def2-SVP",
+              "method_version": "PySCF xc='b3lyp'; RKS; basis='def2-SVP'; configured numerics: grid level 5, grids.prune=None, grid_response=true, scf conv_tol=1e-9 hartree, max_cycle=100, max_memory_mb=1000, omp_threads=1; worker protocol 2; execution provenance, not numerical validation"
+            },
+            "output_usability": {
+              "status": "pass",
+              "converged": true,
+              "shape_and_finite_values_valid": true,
+              "reasons": []
+            },
+            "backend_error": null,
+            "included_in_complete_energy_vector": true,
+            "reasons": []
+          },
+          {
+            "evaluation_index": 6,
+            "atom_index": 1,
+            "atom_id": 2,
+            "element_symbol": "H",
+            "component_index": 0,
+            "component": "x",
+            "direction": "positive",
+            "signed_displacement_bohr": 0.001,
+            "signed_displacement_angstrom": 0.000529177210903,
+            "positions_angstrom_in_order": [
+              [
+                0.0,
+                0.0,
+                -0.3705
+              ],
+              [
+                0.000529177210903,
+                0.0,
+                0.3705
+              ]
+            ],
+            "execution_state": "success",
+            "wall_time_ms": 2381,
+            "energy_hartree": -1.173524917719948,
+            "output": {
+              "energy_hartree": -1.173524917719948,
+              "gradient_hartree_per_bohr": [
+                [
+                  0.000010346903457996131,
+                  1.3605081101345152e-17,
+                  0.014488634335496853
+                ],
+                [
+                  -0.00001034690345799624,
+                  -1.360508110134515e-17,
+                  -0.01448863433549663
+                ]
+              ],
+              "converged": true,
+              "backend_version": "2.15.1",
+              "method_name": "B3LYP/def2-SVP",
+              "method_version": "PySCF xc='b3lyp'; RKS; basis='def2-SVP'; configured numerics: grid level 5, grids.prune=None, grid_response=true, scf conv_tol=1e-9 hartree, max_cycle=100, max_memory_mb=1000, omp_threads=1; worker protocol 2; execution provenance, not numerical validation"
+            },
+            "output_usability": {
+              "status": "pass",
+              "converged": true,
+              "shape_and_finite_values_valid": true,
+              "reasons": []
+            },
+            "backend_error": null,
+            "included_in_complete_energy_vector": true,
+            "reasons": []
+          },
+          {
+            "evaluation_index": 7,
+            "atom_index": 1,
+            "atom_id": 2,
+            "element_symbol": "H",
+            "component_index": 0,
+            "component": "x",
+            "direction": "negative",
+            "signed_displacement_bohr": -0.001,
+            "signed_displacement_angstrom": -0.000529177210903,
+            "positions_angstrom_in_order": [
+              [
+                0.0,
+                0.0,
+                -0.3705
+              ],
+              [
+                -0.000529177210903,
+                0.0,
+                0.3705
+              ]
+            ],
+            "execution_state": "success",
+            "wall_time_ms": 2536,
+            "energy_hartree": -1.1735249177199485,
+            "output": {
+              "energy_hartree": -1.1735249177199485,
+              "gradient_hartree_per_bohr": [
+                [
+                  -0.000010346903457996077,
+                  -3.270795097158497e-17,
+                  0.014488634335497186
+                ],
+                [
+                  0.000010346903457996023,
+                  3.2707950971584774e-17,
+                  -0.014488634335497241
+                ]
+              ],
+              "converged": true,
+              "backend_version": "2.15.1",
+              "method_name": "B3LYP/def2-SVP",
+              "method_version": "PySCF xc='b3lyp'; RKS; basis='def2-SVP'; configured numerics: grid level 5, grids.prune=None, grid_response=true, scf conv_tol=1e-9 hartree, max_cycle=100, max_memory_mb=1000, omp_threads=1; worker protocol 2; execution provenance, not numerical validation"
+            },
+            "output_usability": {
+              "status": "pass",
+              "converged": true,
+              "shape_and_finite_values_valid": true,
+              "reasons": []
+            },
+            "backend_error": null,
+            "included_in_complete_energy_vector": true,
+            "reasons": []
+          },
+          {
+            "evaluation_index": 8,
+            "atom_index": 1,
+            "atom_id": 2,
+            "element_symbol": "H",
+            "component_index": 1,
+            "component": "y",
+            "direction": "positive",
+            "signed_displacement_bohr": 0.001,
+            "signed_displacement_angstrom": 0.000529177210903,
+            "positions_angstrom_in_order": [
+              [
+                0.0,
+                0.0,
+                -0.3705
+              ],
+              [
+                0.0,
+                0.000529177210903,
+                0.3705
+              ]
+            ],
+            "execution_state": "success",
+            "wall_time_ms": 2342,
+            "energy_hartree": -1.1735249177199494,
+            "output": {
+              "energy_hartree": -1.1735249177199494,
+              "gradient_hartree_per_bohr": [
+                [
+                  -6.978161271779204e-19,
+                  0.000010346903458013966,
+                  0.014488634335497241
+                ],
+                [
+                  6.978161271779033e-19,
+                  -0.000010346903458013804,
+                  -0.014488634335497463
+                ]
+              ],
+              "converged": true,
+              "backend_version": "2.15.1",
+              "method_name": "B3LYP/def2-SVP",
+              "method_version": "PySCF xc='b3lyp'; RKS; basis='def2-SVP'; configured numerics: grid level 5, grids.prune=None, grid_response=true, scf conv_tol=1e-9 hartree, max_cycle=100, max_memory_mb=1000, omp_threads=1; worker protocol 2; execution provenance, not numerical validation"
+            },
+            "output_usability": {
+              "status": "pass",
+              "converged": true,
+              "shape_and_finite_values_valid": true,
+              "reasons": []
+            },
+            "backend_error": null,
+            "included_in_complete_energy_vector": true,
+            "reasons": []
+          },
+          {
+            "evaluation_index": 9,
+            "atom_index": 1,
+            "atom_id": 2,
+            "element_symbol": "H",
+            "component_index": 1,
+            "component": "y",
+            "direction": "negative",
+            "signed_displacement_bohr": -0.001,
+            "signed_displacement_angstrom": -0.000529177210903,
+            "positions_angstrom_in_order": [
+              [
+                0.0,
+                0.0,
+                -0.3705
+              ],
+              [
+                0.0,
+                -0.000529177210903,
+                0.3705
+              ]
+            ],
+            "execution_state": "success",
+            "wall_time_ms": 2351,
+            "energy_hartree": -1.1735249177199494,
+            "output": {
+              "energy_hartree": -1.1735249177199494,
+              "gradient_hartree_per_bohr": [
+                [
+                  -1.3770573428564633e-17,
+                  -0.000010346903458034837,
+                  0.014488634335497685
+                ],
+                [
+                  1.3770573428564666e-17,
+                  0.000010346903458035217,
+                  -0.014488634335497741
+                ]
+              ],
+              "converged": true,
+              "backend_version": "2.15.1",
+              "method_name": "B3LYP/def2-SVP",
+              "method_version": "PySCF xc='b3lyp'; RKS; basis='def2-SVP'; configured numerics: grid level 5, grids.prune=None, grid_response=true, scf conv_tol=1e-9 hartree, max_cycle=100, max_memory_mb=1000, omp_threads=1; worker protocol 2; execution provenance, not numerical validation"
+            },
+            "output_usability": {
+              "status": "pass",
+              "converged": true,
+              "shape_and_finite_values_valid": true,
+              "reasons": []
+            },
+            "backend_error": null,
+            "included_in_complete_energy_vector": true,
+            "reasons": []
+          },
+          {
+            "evaluation_index": 10,
+            "atom_index": 1,
+            "atom_id": 2,
+            "element_symbol": "H",
+            "component_index": 2,
+            "component": "z",
+            "direction": "positive",
+            "signed_displacement_bohr": 0.001,
+            "signed_displacement_angstrom": 0.000529177210903,
+            "positions_angstrom_in_order": [
+              [
+                0.0,
+                0.0,
+                -0.3705
+              ],
+              [
+                0.0,
+                0.0,
+                0.371029177210903
+              ]
+            ],
+            "execution_state": "success",
+            "wall_time_ms": 2430,
+            "energy_hartree": -1.1735391955140009,
+            "output": {
+              "energy_hartree": -1.1735391955140009,
+              "gradient_hartree_per_bohr": [
+                [
+                  -5.88426051625806e-18,
+                  5.215379626742293e-17,
+                  0.014077376022882504
+                ],
+                [
+                  5.884260516257878e-18,
+                  -5.2153796267422364e-17,
+                  -0.014077376022882282
+                ]
+              ],
+              "converged": true,
+              "backend_version": "2.15.1",
+              "method_name": "B3LYP/def2-SVP",
+              "method_version": "PySCF xc='b3lyp'; RKS; basis='def2-SVP'; configured numerics: grid level 5, grids.prune=None, grid_response=true, scf conv_tol=1e-9 hartree, max_cycle=100, max_memory_mb=1000, omp_threads=1; worker protocol 2; execution provenance, not numerical validation"
+            },
+            "output_usability": {
+              "status": "pass",
+              "converged": true,
+              "shape_and_finite_values_valid": true,
+              "reasons": []
+            },
+            "backend_error": null,
+            "included_in_complete_energy_vector": true,
+            "reasons": []
+          },
+          {
+            "evaluation_index": 11,
+            "atom_index": 1,
+            "atom_id": 2,
+            "element_symbol": "H",
+            "component_index": 2,
+            "component": "z",
+            "direction": "negative",
+            "signed_displacement_bohr": -0.001,
+            "signed_displacement_angstrom": -0.000529177210903,
+            "positions_angstrom_in_order": [
+              [
+                0.0,
+                0.0,
+                -0.3705
+              ],
+              [
+                0.0,
+                0.0,
+                0.369970822789097
+              ]
+            ],
+            "execution_state": "success",
+            "wall_time_ms": 2268,
+            "energy_hartree": -1.1735102174906138,
+            "output": {
+              "energy_hartree": -1.1735102174906138,
+              "gradient_hartree_per_bohr": [
+                [
+                  5.0102059552689886e-17,
+                  6.35398193188879e-18,
+                  0.014901553432444148
+                ],
+                [
+                  -5.010205955268939e-17,
+                  -6.353981931888755e-18,
+                  -0.014901553432444037
+                ]
+              ],
+              "converged": true,
+              "backend_version": "2.15.1",
+              "method_name": "B3LYP/def2-SVP",
+              "method_version": "PySCF xc='b3lyp'; RKS; basis='def2-SVP'; configured numerics: grid level 5, grids.prune=None, grid_response=true, scf conv_tol=1e-9 hartree, max_cycle=100, max_memory_mb=1000, omp_threads=1; worker protocol 2; execution provenance, not numerical validation"
+            },
+            "output_usability": {
+              "status": "pass",
+              "converged": true,
+              "shape_and_finite_values_valid": true,
+              "reasons": []
+            },
+            "backend_error": null,
+            "included_in_complete_energy_vector": true,
+            "reasons": []
+          }
+        ],
+        "screening": {
+          "status": "pass",
+          "screening_limit_hartree_per_bohr": 0.0001,
+          "max_abs_difference_hartree_per_bohr": 2.2651974657117435e-7,
+          "component_comparisons": [
+            {
+              "atom_index": 0,
+              "component_index": 0,
+              "analytic_hartree_per_bohr": 5.539596609273801e-17,
+              "finite_difference_hartree_per_bohr": -2.220446049250313e-13,
+              "signed_difference_hartree_per_bohr": -2.2210000089112404e-13,
+              "abs_difference_hartree_per_bohr": 2.2210000089112404e-13,
+              "within_screening_limit": true
+            },
+            {
+              "atom_index": 0,
+              "component_index": 1,
+              "analytic_hartree_per_bohr": 7.340414077482649e-18,
+              "finite_difference_hartree_per_bohr": -4.440892098500626e-13,
+              "signed_difference_hartree_per_bohr": -4.440965502641401e-13,
+              "abs_difference_hartree_per_bohr": 4.440965502641401e-13,
+              "within_screening_limit": true
+            },
+            {
+              "atom_index": 0,
+              "component_index": 2,
+              "analytic_hartree_per_bohr": 0.014488785174016916,
+              "finite_difference_hartree_per_bohr": 0.014489011693763487,
+              "signed_difference_hartree_per_bohr": 2.2651974657117435e-7,
+              "abs_difference_hartree_per_bohr": 2.2651974657117435e-7,
+              "within_screening_limit": true
+            },
+            {
+              "atom_index": 1,
+              "component_index": 0,
+              "analytic_hartree_per_bohr": -5.5395966092737284e-17,
+              "finite_difference_hartree_per_bohr": 2.220446049250313e-13,
+              "signed_difference_hartree_per_bohr": 2.2210000089112404e-13,
+              "abs_difference_hartree_per_bohr": 2.2210000089112404e-13,
+              "within_screening_limit": true
+            },
+            {
+              "atom_index": 1,
+              "component_index": 1,
+              "analytic_hartree_per_bohr": -7.340414077482284e-18,
+              "finite_difference_hartree_per_bohr": 0.0,
+              "signed_difference_hartree_per_bohr": 7.340414077482284e-18,
+              "abs_difference_hartree_per_bohr": 7.340414077482284e-18,
+              "within_screening_limit": true
+            },
+            {
+              "atom_index": 1,
+              "component_index": 2,
+              "analytic_hartree_per_bohr": -0.014488785174016972,
+              "finite_difference_hartree_per_bohr": -0.014489011693541443,
+              "signed_difference_hartree_per_bohr": -2.2651952447105828e-7,
+              "abs_difference_hartree_per_bohr": 2.2651952447105828e-7,
+              "within_screening_limit": true
+            }
+          ],
+          "reasons": [],
+          "limitations": [
+            "A passing finite-difference screen checks internal numerical consistency at the tested geometry; it does not certify force accuracy at other geometries or for other electronic states.",
+            "Metadata only: central-difference PySCF validation requires displacement 0.001 bohr, SCF conv_tol <= 1e-9, DFT grid level >= 5, and no grid pruning; backend execution is not implemented in this module.",
+            "Central-difference truncation error, SCF noise, grid noise and geometry-unit conversion are screening limitations even when all components pass."
+          ],
+          "scope": "Gradient scope: consistency screening between an analytic Cartesian gradient and explicitly protocol-compliant central finite differences only; this is not a force accuracy certification."
+        },
+        "reasons": [],
+        "limitations": [
+          "A passing finite-difference screen checks internal numerical consistency at the tested geometry; it does not certify force accuracy at other geometries or for other electronic states.",
+          "The exact adapter-exposed numerical settings are recorded, but the settings map is not a complete inventory of backend, math-library or operating-system numerical details.",
+          "All central and displaced calculations for one case use the same immutable backend configuration; this consistency does not turn execution evidence into scientific validation.",
+          "Finite-difference execution rows are execution evidence only; they are not force or energy accuracy validation.",
+          "Execution is fail-fast: after the first backend error, nonconverged/malformed output, or input-construction failure, later planned rows remain explicitly not executed.",
+          "A complete energy vector is a necessary input to numerical screening, but protocol metadata compliance and the separate analytic/finite-difference comparison still determine comparability."
+        ],
+        "scope": "Gradient scope: consistency screening between an analytic Cartesian gradient and explicitly protocol-compliant central finite differences only; this is not a force accuracy certification."
+      }
+    }
+  ],
+  "energy_regression": {
+    "status": "not-performed",
+    "vetted_references_supplied": 0,
+    "reasons": [
+      "No vetted same-code, same-method, same-version, same-settings energy-regression references were supplied to this harness; an empty energy-reference slice is passed to validate_single_point_against_compatible_cases for every case.",
+      "The static reference cases deliberately ship no raw total-energy accuracy references, and this harness does not invent, download or derive any."
+    ],
+    "limitations": [
+      "A passing same-code energy regression detects numerical change only for the vetted reference point; it does not establish absolute or relative energy accuracy.",
+      "Because no regression was performed, nothing in this report is evidence about total-energy correctness in either direction."
+    ],
+    "scope": "Energy scope: same-code, same-method, same-version, same-settings regression at a compatible reference input geometry only; raw total energies are not compared across different implementations or methods."
+  },
+  "finite_difference": {
+    "status": "pass",
+    "displaced_points_planned": 12,
+    "displaced_points_executed": 12,
+    "displaced_points_successful": 12,
+    "cases_with_finite_difference_evidence": 1,
+    "cases_with_complete_execution": 1,
+    "cases_with_numeric_screening": 1,
+    "case_outcomes": [
+      {
+        "case_id": "H2",
+        "validation_status": "pass",
+        "execution_completion": "complete",
+        "planned_evaluations": 12,
+        "attempted_evaluations": 12,
+        "successful_evaluations": 12,
+        "screening_status": "pass"
+      }
+    ],
+    "reasons": [
+      "Finite-difference execution used the exact central-difference displacement 1.00000000000000002e-3 bohr with deterministic atom/component ordering and fail-fast missing-evidence handling; 12 of 12 planned displaced calculations were attempted and 12 produced usable output.",
+      "PySCF numerical comparison is attempted only when the complete displaced energy vector exists; even then exact protocol metadata must pass before any numeric pass/fail is asserted."
+    ],
+    "limitations": [
+      "A passing finite-difference screen checks internal numerical consistency at the tested geometry; it does not certify force accuracy at other geometries or for other electronic states.",
+      "Displaced-point execution evidence is not evidence about gradient or force correctness by itself; only an explicitly comparable complete protocol-compliant numerical screen can produce a screening pass/fail.",
+      "The harness does not execute later planned displaced points after the first missing or unusable evidence row, so unexecuted rows are explicit evidence gaps rather than omitted data."
+    ],
+    "scope": "Gradient scope: consistency screening between an analytic Cartesian gradient and explicitly protocol-compliant central finite differences only; this is not a force accuracy certification.",
+    "pyscf_metadata_assessment": {
+      "status": "pass",
+      "checks": [
+        {
+          "requirement": "scheme",
+          "expected": "central",
+          "actual": "central",
+          "status": "pass",
+          "reason": "metadata requirement satisfied"
+        },
+        {
+          "requirement": "displacement",
+          "expected": "1.00000000000000002e-3 bohr",
+          "actual": "1.00000000000000002e-3 bohr",
+          "status": "pass",
+          "reason": "metadata requirement satisfied"
+        },
+        {
+          "requirement": "scf-tolerance",
+          "expected": "0 < conv_tol <= 1.000e-9 hartree",
+          "actual": "1.000e-9 hartree",
+          "status": "pass",
+          "reason": "metadata requirement satisfied"
+        },
+        {
+          "requirement": "dft-grid-level",
+          "expected": "grid level >= 5",
+          "actual": "5",
+          "status": "pass",
+          "reason": "metadata requirement satisfied"
+        },
+        {
+          "requirement": "dft-grid-pruning",
+          "expected": "no pruning",
+          "actual": "no pruning",
+          "status": "pass",
+          "reason": "metadata requirement satisfied"
+        }
+      ],
+      "reasons": [],
+      "limitations": [
+        "A passing finite-difference screen checks internal numerical consistency at the tested geometry; it does not certify force accuracy at other geometries or for other electronic states.",
+        "Metadata only: central-difference PySCF validation requires displacement 0.001 bohr, SCF conv_tol <= 1e-9, DFT grid level >= 5, and no grid pruning; backend execution is not implemented in this module.",
+        "Protocol metadata compliance does not execute or validate a backend calculation; it only establishes whether supplied finite-difference evidence has the required provenance."
+      ],
+      "scope": "Gradient scope: consistency screening between an analytic Cartesian gradient and explicitly protocol-compliant central finite differences only; this is not a force accuracy certification.",
+      "note": "Assessment of the exact finite-difference run metadata supplied with this report against the owner-approved PySCF protocol requirements; metadata compliance is necessary for comparability but is not scientific validation."
+    },
+    "xtb_metadata_assessment": null
+  }
+}

@@ -1,0 +1,8 @@
+/target
+/.idea/
+__pycache__/
+*.py[cod]
+
+# Machine-local Cargo backend configuration
+/.cargo/config.toml
+/.backends/

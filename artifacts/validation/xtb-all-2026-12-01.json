@@ -1,0 +1,1730 @@
+{
+  "schema_version": 1,
+  "tool": {
+    "name": "validation_harness",
+    "crate_version": "0.1.0",
+    "purpose": "Environment-gated execution of real-backend single-point calculations for the owner-approved reference cases, reported through the structured validation/screening APIs; execution evidence and screening outcomes only, not scientific validation."
+  },
+  "scope": [
+    "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification.",
+    "Energy scope: same-code, same-method, same-version, same-settings regression at a compatible reference input geometry only; raw total energies are not compared across different implementations or methods.",
+    "Gradient scope: consistency screening between an analytic Cartesian gradient and explicitly protocol-compliant central finite differences only; this is not a force accuracy certification."
+  ],
+  "limitations": [
+    "A successful backend discovery, probe or single-point calculation is execution evidence only; it is not scientific validation of the backend, the method or any numerical result.",
+    "A `pass` status in any screening section is a provisional screening outcome for the specified reference cases only, not a scientific accuracy certification and not a claim of transferability.",
+    "Geometry screening here compares the reference-case input construction with itself; it validates input fidelity only and can never be evidence of correct backend geometry prediction.",
+    "Energy regression was not performed: no vetted same-code same-method same-version same-settings references were supplied.",
+    "Finite-difference gradient screening was not performed: no displaced single points were executed.",
+    "xTB numerical settings are entirely the pinned xtb 6.8.0 executable's own compiled-in defaults: the adapter passes no accuracy-controlling flags beyond the fixed method/gradient/output invocation, so no exact numerical settings can be reported and the settings map is empty and incomplete."
+  ],
+  "gate": {
+    "environment_variable": "CHEMPROJ_RUN_REAL_BACKEND_VALIDATION",
+    "required_value": "1",
+    "enabled": true,
+    "observed_state": "exactly-1",
+    "effect": "Gate enabled: CHEMPROJ_RUN_REAL_BACKEND_VALIDATION is exactly `1`, so real backend discovery, probe and calculation subprocess work was permitted for this run."
+  },
+  "backend": {
+    "requested": "xtb",
+    "status": "probe-success",
+    "note": "Probe success is installation/execution evidence only; it is not scientific validation of the backend or of any calculation result.",
+    "descriptor": {
+      "kind": "xtb",
+      "backend_version": "6.8.0",
+      "method_name": "GFN2-xTB",
+      "method_version": "native xtb 6.8.0 executable (not tblite or xtb-python)",
+      "executable": "C:\\Users\\aquat\\AppData\\Local\\chemproj\\backends\\xtb-6.8.0\\stage\\bin\\xtb.exe"
+    },
+    "error": null
+  },
+  "cases_not_run_reason": null,
+  "cases": [
+    {
+      "case_id": "H2",
+      "case_name": "molecular hydrogen",
+      "case_phase": "gas phase",
+      "request": {
+        "atom_count": 2,
+        "atom_ids_in_order": [
+          1,
+          2
+        ],
+        "elements_in_order": [
+          "H",
+          "H"
+        ],
+        "positions_angstrom_in_order": [
+          [
+            0.0,
+            0.0,
+            -0.3705
+          ],
+          [
+            0.0,
+            0.0,
+            0.3705
+          ]
+        ],
+        "total_charge_e": 0,
+        "multiplicity": 1,
+        "construction_note": "positions are angstroms exactly as tabulated in the static reference case; atom ids are the stable nonzero values 1..=n in reference input order; charge/multiplicity are the case's electronic-state input metadata"
+      },
+      "calculation": {
+        "status": "success",
+        "wall_time_ms": 208,
+        "error": null,
+        "request_construction_error": null,
+        "output": {
+          "energy_hartree": -0.9820230367,
+          "gradient_rows_hartree_per_bohr": 2,
+          "converged": true,
+          "backend_version": "6.8.0",
+          "method_name": "GFN2-xTB",
+          "method_version": "native xtb 6.8.0 executable (not tblite or xtb-python)",
+          "diagnostics": [
+            "implementation: native xtb 6.8.0 executable (not tblite or xtb-python)",
+            "scf convergence: *** convergence criteria satisfied after 3 iterations ***",
+            "termination: normal termination of xtb reported",
+            "process: exited with exit code: 0 in 0.205 s",
+            "xtb electron count: 2 (xTB explicit valence-electron convention)",
+            "bond orders: complete sparse WBO report (1/1 off-diagonal atom pairs); omitted-pair handling is vacuous and diagonal entries are not file evidence",
+            "stdout tail: [truncated] 0.000\n   full:        0.000       0.000       0.000       0.000\nmolecular quadrupole (traceless):\n                xx          xy          yy          xz          yz          zz\n q only:        0.000       0.000       0.000       0.000       0.000      -0.000\n  q+dip:       -0.391       0.000      -0.391       0.000       0.000       0.782\n   full:       -0.157       0.000      -0.157       0.000       0.000       0.314\n\n\n           -------------------------------------------------\n          | TOTAL ENERGY               -0.982023036699 Eh   |\n          | GRADIENT NORM               0.028984027492 Eh/α |\n          | HOMO-LUMO GAP              17.834193464985 eV   |\n           -------------------------------------------------\n\n------------------------------------------------------------------------\n * finished run on 2026/12/01 at 22:50:46.447     \n------------------------------------------------------------------------\n total:\n * wall-time:     0 d,  0 h,  0 min,  0.025 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.000 sec\n * ratio c/w:     0.000 speedup\n SCF:\n * wall-time:     0 d,  0 h,  0 min,  0.005 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.000 sec\n * ratio c/w:     0.000 speedup",
+            "stderr tail: Note: The following floating-point exceptions are signalling: IEEE_DENORMAL\nnormal termination of xtb"
+          ]
+        }
+      },
+      "usability": {
+        "status": "pass",
+        "converged": true,
+        "shape_and_finite_values_valid": true,
+        "reasons": [],
+        "limitations": [
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      },
+      "geometry": {
+        "status": "pass",
+        "case_id": "H2",
+        "reference_kind": "re",
+        "reference_note": "CCCBDB labels the H-H internal-coordinate entry as re. The reference case uses the owner-approved tabulated value 0.741 Å exactly; no energy accuracy reference is implied.",
+        "reference_source_labels": [
+          "CCCBDB H2 experimental geometry entry",
+          "underlying reference"
+        ],
+        "observed_geometry_kind": "reference input construction",
+        "kind_compatibility": "compatible",
+        "groups": [
+          {
+            "label": "H-H bond length",
+            "kind": "bond-length",
+            "unit": "angstrom",
+            "reference_value": 0.741,
+            "reference_value_status": "directly reported reference value",
+            "screening_limit": 0.03,
+            "values": [
+              0.741
+            ],
+            "max_abs_deviation": 0.0,
+            "max_pairwise_spread": 0.0,
+            "within_screening_limit": true,
+            "status": "pass",
+            "extraction_error": null,
+            "reasons": [],
+            "limitations": [
+              "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables."
+            ],
+            "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+          }
+        ],
+        "reasons": [],
+        "limitations": [
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "CCCBDB labels the H-H internal-coordinate entry as re. The reference case uses the owner-approved tabulated value 0.741 Å exactly; no energy accuracy reference is implied.",
+          "Reference-input coordinates check construction/input fidelity only; a single-point backend does not predict a geometry by reproducing its input."
+        ],
+        "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+      },
+      "provenance": {
+        "backend_kind": "xtb",
+        "backend_version": {
+          "state": "value",
+          "value": "6.8.0"
+        },
+        "method_name": {
+          "state": "value",
+          "value": "GFN2-xTB"
+        },
+        "basis_name": {
+          "state": "not-applicable",
+          "value": null
+        },
+        "method_version": {
+          "state": "value",
+          "value": "native xtb 6.8.0 executable (not tblite or xtb-python)"
+        },
+        "numerical_settings": {},
+        "numerical_settings_complete": false,
+        "construction_note": "Constructed with BackendRunProvenance::from_output plus an explicit assertion that no separate basis/parameter-set identity exists beyond the GFN2-xTB method parameterization in the pinned xtb build; numerical settings are empty and explicitly NOT complete because the adapter pins none of xtb's internal numerical controls and none can be honestly reported."
+      },
+      "observed_provenance_validation": {
+        "status": "warning",
+        "reasons": [
+          "numerically relevant settings are not explicitly complete"
+        ],
+        "limitations": [
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability."
+        ],
+        "scope": "Provenance scope: exact metadata compatibility only; compatible provenance does not imply scientific accuracy."
+      },
+      "aggregate": {
+        "status": "warning",
+        "case_id": "H2",
+        "compatible_case_report_count": 1,
+        "input_compatibility": {
+          "status": "pass",
+          "case_id": "H2",
+          "atom_count_match": true,
+          "element_sequence_match": true,
+          "atomic_number_sequence_match": true,
+          "charge_match": true,
+          "multiplicity_match": true,
+          "finite_positions": true,
+          "reasons": [],
+          "limitations": [
+            "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+            "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+            "Exact reference atom ordering is required because observable indices are defined in that order."
+          ],
+          "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+        },
+        "output_validation_status": "pass",
+        "observed_provenance_status": "warning",
+        "geometry_validation_status": "pass",
+        "energy_regression": "not-performed-no-vetted-reference-supplied",
+        "limitations": [
+          "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification.",
+          "No part of this report is a broad scientific accuracy certification or a claim of transferability beyond the explicitly screened case.",
+          "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+          "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+          "Exact reference atom ordering is required because observable indices are defined in that order.",
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy.",
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability.",
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "CCCBDB labels the H-H internal-coordinate entry as re. The reference case uses the owner-approved tabulated value 0.741 Å exactly; no energy accuracy reference is implied.",
+          "Reference-input coordinates check construction/input fidelity only; a single-point backend does not predict a geometry by reproducing its input.",
+          "No vetted same-code regression energy reference was supplied, so energy regression was not performed."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      }
+    },
+    {
+      "case_id": "H2O",
+      "case_name": "water",
+      "case_phase": "gas phase",
+      "request": {
+        "atom_count": 3,
+        "atom_ids_in_order": [
+          1,
+          2,
+          3
+        ],
+        "elements_in_order": [
+          "O",
+          "H",
+          "H"
+        ],
+        "positions_angstrom_in_order": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.7572078351983745,
+            0.5865297386443346
+          ],
+          [
+            0.0,
+            -0.7572078351983745,
+            0.5865297386443346
+          ]
+        ],
+        "total_charge_e": 0,
+        "multiplicity": 1,
+        "construction_note": "positions are angstroms exactly as tabulated in the static reference case; atom ids are the stable nonzero values 1..=n in reference input order; charge/multiplicity are the case's electronic-state input metadata"
+      },
+      "calculation": {
+        "status": "success",
+        "wall_time_ms": 202,
+        "error": null,
+        "request_construction_error": null,
+        "output": {
+          "energy_hartree": -5.07037072932,
+          "gradient_rows_hartree_per_bohr": 3,
+          "converged": true,
+          "backend_version": "6.8.0",
+          "method_name": "GFN2-xTB",
+          "method_version": "native xtb 6.8.0 executable (not tblite or xtb-python)",
+          "diagnostics": [
+            "implementation: native xtb 6.8.0 executable (not tblite or xtb-python)",
+            "scf convergence: *** convergence criteria satisfied after 8 iterations ***",
+            "termination: normal termination of xtb reported",
+            "process: exited with exit code: 0 in 0.200 s",
+            "xtb electron count: 8 (xTB explicit valence-electron convention)",
+            "bond orders: sparse WBO report (2/3 off-diagonal atom pairs) from native xtb 6.8.0; explicitly printed pairs are preserved exactly, omitted pairs are known only to be <= 0.10 as signed values and were not fabricated as zero",
+            "stdout tail: [truncated] 0.625\n   full:       -0.000       0.000       0.894       2.271\nmolecular quadrupole (traceless):\n                xx          xy          yy          xz          yz          zz\n q only:       -0.923       0.000       0.808       0.000       0.000       0.115\n  q+dip:       -1.184       0.000       1.002       0.000       0.000       0.183\n   full:       -1.448      -0.000       1.219      -0.000       0.000       0.230\n\n\n           -------------------------------------------------\n          | TOTAL ENERGY               -5.070370729320 Eh   |\n          | GRADIENT NORM               0.007219714920 Eh/α |\n          | HOMO-LUMO GAP              14.628701229845 eV   |\n           -------------------------------------------------\n\n------------------------------------------------------------------------\n * finished run on 2026/12/01 at 22:50:46.653     \n------------------------------------------------------------------------\n total:\n * wall-time:     0 d,  0 h,  0 min,  0.023 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.047 sec\n * ratio c/w:     2.055 speedup\n SCF:\n * wall-time:     0 d,  0 h,  0 min,  0.012 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.031 sec\n * ratio c/w:     2.627 speedup",
+            "stderr tail: Note: The following floating-point exceptions are signalling: IEEE_DENORMAL\nnormal termination of xtb"
+          ]
+        }
+      },
+      "usability": {
+        "status": "pass",
+        "converged": true,
+        "shape_and_finite_values_valid": true,
+        "reasons": [],
+        "limitations": [
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      },
+      "geometry": {
+        "status": "pass",
+        "case_id": "H2O",
+        "reference_kind": "re",
+        "reference_note": "CCCBDB labels the O-H entry re and the H-O-H angle entry equilibrium; both are treated as equilibrium-geometry observables. No energy accuracy reference is implied.",
+        "reference_source_labels": [
+          "CCCBDB H2O experimental geometry entry",
+          "underlying reference"
+        ],
+        "observed_geometry_kind": "reference input construction",
+        "kind_compatibility": "compatible",
+        "groups": [
+          {
+            "label": "equivalent O-H bond lengths",
+            "kind": "bond-length",
+            "unit": "angstrom",
+            "reference_value": 0.9578,
+            "reference_value_status": "directly reported reference value",
+            "screening_limit": 0.03,
+            "values": [
+              0.9578000000000001,
+              0.9578000000000001
+            ],
+            "max_abs_deviation": 1.1102230246251565e-16,
+            "max_pairwise_spread": 0.0,
+            "within_screening_limit": true,
+            "status": "pass",
+            "extraction_error": null,
+            "reasons": [],
+            "limitations": [
+              "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables."
+            ],
+            "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+          },
+          {
+            "label": "H-O-H bond angle",
+            "kind": "bond-angle",
+            "unit": "degree",
+            "reference_value": 104.4776,
+            "reference_value_status": "directly reported reference value",
+            "screening_limit": 3.0,
+            "values": [
+              104.47760000000001
+            ],
+            "max_abs_deviation": 1.4210854715202004e-14,
+            "max_pairwise_spread": 0.0,
+            "within_screening_limit": true,
+            "status": "pass",
+            "extraction_error": null,
+            "reasons": [],
+            "limitations": [
+              "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables."
+            ],
+            "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+          }
+        ],
+        "reasons": [],
+        "limitations": [
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "CCCBDB labels the O-H entry re and the H-O-H angle entry equilibrium; both are treated as equilibrium-geometry observables. No energy accuracy reference is implied.",
+          "Reference-input coordinates check construction/input fidelity only; a single-point backend does not predict a geometry by reproducing its input."
+        ],
+        "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+      },
+      "provenance": {
+        "backend_kind": "xtb",
+        "backend_version": {
+          "state": "value",
+          "value": "6.8.0"
+        },
+        "method_name": {
+          "state": "value",
+          "value": "GFN2-xTB"
+        },
+        "basis_name": {
+          "state": "not-applicable",
+          "value": null
+        },
+        "method_version": {
+          "state": "value",
+          "value": "native xtb 6.8.0 executable (not tblite or xtb-python)"
+        },
+        "numerical_settings": {},
+        "numerical_settings_complete": false,
+        "construction_note": "Constructed with BackendRunProvenance::from_output plus an explicit assertion that no separate basis/parameter-set identity exists beyond the GFN2-xTB method parameterization in the pinned xtb build; numerical settings are empty and explicitly NOT complete because the adapter pins none of xtb's internal numerical controls and none can be honestly reported."
+      },
+      "observed_provenance_validation": {
+        "status": "warning",
+        "reasons": [
+          "numerically relevant settings are not explicitly complete"
+        ],
+        "limitations": [
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability."
+        ],
+        "scope": "Provenance scope: exact metadata compatibility only; compatible provenance does not imply scientific accuracy."
+      },
+      "aggregate": {
+        "status": "warning",
+        "case_id": "H2O",
+        "compatible_case_report_count": 1,
+        "input_compatibility": {
+          "status": "pass",
+          "case_id": "H2O",
+          "atom_count_match": true,
+          "element_sequence_match": true,
+          "atomic_number_sequence_match": true,
+          "charge_match": true,
+          "multiplicity_match": true,
+          "finite_positions": true,
+          "reasons": [],
+          "limitations": [
+            "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+            "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+            "Exact reference atom ordering is required because observable indices are defined in that order."
+          ],
+          "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+        },
+        "output_validation_status": "pass",
+        "observed_provenance_status": "warning",
+        "geometry_validation_status": "pass",
+        "energy_regression": "not-performed-no-vetted-reference-supplied",
+        "limitations": [
+          "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification.",
+          "No part of this report is a broad scientific accuracy certification or a claim of transferability beyond the explicitly screened case.",
+          "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+          "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+          "Exact reference atom ordering is required because observable indices are defined in that order.",
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy.",
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability.",
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "CCCBDB labels the O-H entry re and the H-O-H angle entry equilibrium; both are treated as equilibrium-geometry observables. No energy accuracy reference is implied.",
+          "Reference-input coordinates check construction/input fidelity only; a single-point backend does not predict a geometry by reproducing its input.",
+          "No vetted same-code regression energy reference was supplied, so energy regression was not performed."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      }
+    },
+    {
+      "case_id": "CH4",
+      "case_name": "methane",
+      "case_phase": "gas phase",
+      "request": {
+        "atom_count": 5,
+        "atom_ids_in_order": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "elements_in_order": [
+          "C",
+          "H",
+          "H",
+          "H",
+          "H"
+        ],
+        "positions_angstrom_in_order": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.6275797426091232,
+            0.6275797426091232,
+            0.6275797426091232
+          ],
+          [
+            0.6275797426091232,
+            -0.6275797426091232,
+            -0.6275797426091232
+          ],
+          [
+            -0.6275797426091232,
+            0.6275797426091232,
+            -0.6275797426091232
+          ],
+          [
+            -0.6275797426091232,
+            -0.6275797426091232,
+            0.6275797426091232
+          ]
+        ],
+        "total_charge_e": 0,
+        "multiplicity": 1,
+        "construction_note": "positions are angstroms exactly as tabulated in the static reference case; atom ids are the stable nonzero values 1..=n in reference input order; charge/multiplicity are the case's electronic-state input metadata"
+      },
+      "calculation": {
+        "status": "success",
+        "wall_time_ms": 224,
+        "error": null,
+        "request_construction_error": null,
+        "output": {
+          "energy_hartree": -4.1751583416,
+          "gradient_rows_hartree_per_bohr": 5,
+          "converged": true,
+          "backend_version": "6.8.0",
+          "method_name": "GFN2-xTB",
+          "method_version": "native xtb 6.8.0 executable (not tblite or xtb-python)",
+          "diagnostics": [
+            "implementation: native xtb 6.8.0 executable (not tblite or xtb-python)",
+            "scf convergence: *** convergence criteria satisfied after 6 iterations ***",
+            "termination: normal termination of xtb reported",
+            "process: exited with exit code: 0 in 0.222 s",
+            "xtb electron count: 8 (xTB explicit valence-electron convention)",
+            "bond orders: sparse WBO report (4/10 off-diagonal atom pairs) from native xtb 6.8.0; explicitly printed pairs are preserved exactly, omitted pairs are known only to be <= 0.10 as signed values and were not fabricated as zero",
+            "stdout tail: [truncated] 0.000\n   full:       -0.000       0.000      -0.000       0.000\nmolecular quadrupole (traceless):\n                xx          xy          yy          xz          yz          zz\n q only:        0.000      -0.000       0.000       0.000      -0.000       0.000\n  q+dip:        0.000      -0.000      -0.000       0.000      -0.000      -0.000\n   full:       -0.000      -0.000      -0.000       0.000      -0.000      -0.000\n\n\n           -------------------------------------------------\n          | TOTAL ENERGY               -4.175158341600 Eh   |\n          | GRADIENT NORM               0.006550996106 Eh/α |\n          | HOMO-LUMO GAP              17.108944158788 eV   |\n           -------------------------------------------------\n\n------------------------------------------------------------------------\n * finished run on 2026/12/01 at 22:50:46.869     \n------------------------------------------------------------------------\n total:\n * wall-time:     0 d,  0 h,  0 min,  0.023 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.016 sec\n * ratio c/w:     0.668 speedup\n SCF:\n * wall-time:     0 d,  0 h,  0 min,  0.010 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.000 sec\n * ratio c/w:     0.000 speedup",
+            "stderr tail: Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_DENORMAL\nnormal termination of xtb"
+          ]
+        }
+      },
+      "usability": {
+        "status": "pass",
+        "converged": true,
+        "shape_and_finite_values_valid": true,
+        "reasons": [],
+        "limitations": [
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      },
+      "geometry": {
+        "status": "pass",
+        "case_id": "CH4",
+        "reference_kind": "re",
+        "reference_note": "The C-H length is labeled re by CCCBDB/Hirota. The H-C-H angle used here is the exact mathematical consequence of ideal tetrahedral construction, not an independently cited experimental angle.",
+        "reference_source_labels": [
+          "CCCBDB CH4 experimental geometry entry",
+          "underlying reference"
+        ],
+        "observed_geometry_kind": "reference input construction",
+        "kind_compatibility": "compatible",
+        "groups": [
+          {
+            "label": "equivalent C-H bond lengths",
+            "kind": "bond-length",
+            "unit": "angstrom",
+            "reference_value": 1.087,
+            "reference_value_status": "directly reported reference value",
+            "screening_limit": 0.03,
+            "values": [
+              1.087,
+              1.087,
+              1.087,
+              1.087
+            ],
+            "max_abs_deviation": 0.0,
+            "max_pairwise_spread": 0.0,
+            "within_screening_limit": true,
+            "status": "pass",
+            "extraction_error": null,
+            "reasons": [],
+            "limitations": [
+              "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables."
+            ],
+            "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+          },
+          {
+            "label": "symmetry-equivalent H-C-H tetrahedral angles",
+            "kind": "bond-angle",
+            "unit": "degree",
+            "reference_value": 109.47122063449069,
+            "reference_value_status": "construction or symmetry derived",
+            "screening_limit": 3.0,
+            "values": [
+              109.47122063449069,
+              109.47122063449069,
+              109.47122063449069,
+              109.47122063449069,
+              109.47122063449069,
+              109.47122063449069
+            ],
+            "max_abs_deviation": 0.0,
+            "max_pairwise_spread": 0.0,
+            "within_screening_limit": true,
+            "status": "pass",
+            "extraction_error": null,
+            "reasons": [],
+            "limitations": [
+              "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+              "This numerical reference value is construction/symmetry-derived and is not an independent experimental measurement."
+            ],
+            "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+          }
+        ],
+        "reasons": [],
+        "limitations": [
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "The C-H length is labeled re by CCCBDB/Hirota. The H-C-H angle used here is the exact mathematical consequence of ideal tetrahedral construction, not an independently cited experimental angle.",
+          "Reference-input coordinates check construction/input fidelity only; a single-point backend does not predict a geometry by reproducing its input."
+        ],
+        "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+      },
+      "provenance": {
+        "backend_kind": "xtb",
+        "backend_version": {
+          "state": "value",
+          "value": "6.8.0"
+        },
+        "method_name": {
+          "state": "value",
+          "value": "GFN2-xTB"
+        },
+        "basis_name": {
+          "state": "not-applicable",
+          "value": null
+        },
+        "method_version": {
+          "state": "value",
+          "value": "native xtb 6.8.0 executable (not tblite or xtb-python)"
+        },
+        "numerical_settings": {},
+        "numerical_settings_complete": false,
+        "construction_note": "Constructed with BackendRunProvenance::from_output plus an explicit assertion that no separate basis/parameter-set identity exists beyond the GFN2-xTB method parameterization in the pinned xtb build; numerical settings are empty and explicitly NOT complete because the adapter pins none of xtb's internal numerical controls and none can be honestly reported."
+      },
+      "observed_provenance_validation": {
+        "status": "warning",
+        "reasons": [
+          "numerically relevant settings are not explicitly complete"
+        ],
+        "limitations": [
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability."
+        ],
+        "scope": "Provenance scope: exact metadata compatibility only; compatible provenance does not imply scientific accuracy."
+      },
+      "aggregate": {
+        "status": "warning",
+        "case_id": "CH4",
+        "compatible_case_report_count": 1,
+        "input_compatibility": {
+          "status": "pass",
+          "case_id": "CH4",
+          "atom_count_match": true,
+          "element_sequence_match": true,
+          "atomic_number_sequence_match": true,
+          "charge_match": true,
+          "multiplicity_match": true,
+          "finite_positions": true,
+          "reasons": [],
+          "limitations": [
+            "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+            "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+            "Exact reference atom ordering is required because observable indices are defined in that order."
+          ],
+          "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+        },
+        "output_validation_status": "pass",
+        "observed_provenance_status": "warning",
+        "geometry_validation_status": "pass",
+        "energy_regression": "not-performed-no-vetted-reference-supplied",
+        "limitations": [
+          "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification.",
+          "No part of this report is a broad scientific accuracy certification or a claim of transferability beyond the explicitly screened case.",
+          "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+          "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+          "Exact reference atom ordering is required because observable indices are defined in that order.",
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy.",
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability.",
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "The C-H length is labeled re by CCCBDB/Hirota. The H-C-H angle used here is the exact mathematical consequence of ideal tetrahedral construction, not an independently cited experimental angle.",
+          "Reference-input coordinates check construction/input fidelity only; a single-point backend does not predict a geometry by reproducing its input.",
+          "No vetted same-code regression energy reference was supplied, so energy regression was not performed."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      }
+    },
+    {
+      "case_id": "NH3",
+      "case_name": "ammonia",
+      "case_phase": "gas phase",
+      "request": {
+        "atom_count": 4,
+        "atom_ids_in_order": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "elements_in_order": [
+          "N",
+          "H",
+          "H",
+          "H"
+        ],
+        "positions_angstrom_in_order": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.9377174185516152,
+            -0.3816278330322552
+          ],
+          [
+            0.812087106036864,
+            -0.4688587092758076,
+            -0.3816278330322552
+          ],
+          [
+            -0.812087106036864,
+            -0.4688587092758076,
+            -0.3816278330322552
+          ]
+        ],
+        "total_charge_e": 0,
+        "multiplicity": 1,
+        "construction_note": "positions are angstroms exactly as tabulated in the static reference case; atom ids are the stable nonzero values 1..=n in reference input order; charge/multiplicity are the case's electronic-state input metadata"
+      },
+      "calculation": {
+        "status": "success",
+        "wall_time_ms": 236,
+        "error": null,
+        "request_construction_error": null,
+        "output": {
+          "energy_hartree": -4.42617638268,
+          "gradient_rows_hartree_per_bohr": 4,
+          "converged": true,
+          "backend_version": "6.8.0",
+          "method_name": "GFN2-xTB",
+          "method_version": "native xtb 6.8.0 executable (not tblite or xtb-python)",
+          "diagnostics": [
+            "implementation: native xtb 6.8.0 executable (not tblite or xtb-python)",
+            "scf convergence: *** convergence criteria satisfied after 7 iterations ***",
+            "termination: normal termination of xtb reported",
+            "process: exited with exit code: 0 in 0.234 s",
+            "xtb electron count: 8 (xTB explicit valence-electron convention)",
+            "bond orders: sparse WBO report (3/6 off-diagonal atom pairs) from native xtb 6.8.0; explicitly printed pairs are preserved exactly, omitted pairs are known only to be <= 0.10 as signed values and were not fabricated as zero",
+            "stdout tail: [truncated] 0.309\n   full:       -0.000       0.000      -0.724       1.839\nmolecular quadrupole (traceless):\n                xx          xy          yy          xz          yz          zz\n q only:        0.225       0.000       0.225       0.000      -0.000      -0.450\n  q+dip:        0.366       0.000       0.366       0.000      -0.000      -0.732\n   full:        0.497       0.000       0.497       0.000      -0.000      -0.993\n\n\n           -------------------------------------------------\n          | TOTAL ENERGY               -4.426176382677 Eh   |\n          | GRADIENT NORM               0.004349451231 Eh/α |\n          | HOMO-LUMO GAP              12.416584295684 eV   |\n           -------------------------------------------------\n\n------------------------------------------------------------------------\n * finished run on 2026/12/01 at 22:50:47.114     \n------------------------------------------------------------------------\n total:\n * wall-time:     0 d,  0 h,  0 min,  0.027 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.031 sec\n * ratio c/w:     1.147 speedup\n SCF:\n * wall-time:     0 d,  0 h,  0 min,  0.014 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.031 sec\n * ratio c/w:     2.220 speedup",
+            "stderr tail: Note: The following floating-point exceptions are signalling: IEEE_DENORMAL\nnormal termination of xtb"
+          ]
+        }
+      },
+      "usability": {
+        "status": "pass",
+        "converged": true,
+        "shape_and_finite_values_valid": true,
+        "reasons": [],
+        "limitations": [
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      },
+      "geometry": {
+        "status": "warning",
+        "case_id": "NH3",
+        "reference_kind": "legacy spectroscopic, type unclear",
+        "reference_note": "CCCBDB lists these NH3 values from Herzberg (1966) without an re/r0/rg type comment. They are therefore treated as legacy spectroscopic reference values of unclear type, not as a confirmed equilibrium re structure. The owner-approved working length is 1.0124 Å, matching the CCCBDB Cartesian distance display even though the internal-coordinate table is rounded to 1.012 Å.",
+        "reference_source_labels": [
+          "CCCBDB NH3 experimental geometry entry",
+          "underlying reference"
+        ],
+        "observed_geometry_kind": "reference input construction",
+        "kind_compatibility": "qualified",
+        "groups": [
+          {
+            "label": "equivalent N-H bond lengths",
+            "kind": "bond-length",
+            "unit": "angstrom",
+            "reference_value": 1.0124,
+            "reference_value_status": "directly reported reference value",
+            "screening_limit": 0.03,
+            "values": [
+              1.0124,
+              1.0124,
+              1.0124
+            ],
+            "max_abs_deviation": 0.0,
+            "max_pairwise_spread": 0.0,
+            "within_screening_limit": true,
+            "status": "warning",
+            "extraction_error": null,
+            "reasons": [
+              "numeric deviations are within the screening limit but geometry typing is qualified or unclear"
+            ],
+            "limitations": [
+              "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+              "Geometry typing is qualified or unclear; the numeric threshold outcome is informational screening evidence, not an unqualified pass."
+            ],
+            "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+          },
+          {
+            "label": "symmetry-equivalent H-N-H angles",
+            "kind": "bond-angle",
+            "unit": "degree",
+            "reference_value": 106.67,
+            "reference_value_status": "directly reported reference value",
+            "screening_limit": 3.0,
+            "values": [
+              106.67,
+              106.67,
+              106.67
+            ],
+            "max_abs_deviation": 0.0,
+            "max_pairwise_spread": 0.0,
+            "within_screening_limit": true,
+            "status": "warning",
+            "extraction_error": null,
+            "reasons": [
+              "numeric deviations are within the screening limit but geometry typing is qualified or unclear"
+            ],
+            "limitations": [
+              "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+              "Geometry typing is qualified or unclear; the numeric threshold outcome is informational screening evidence, not an unqualified pass."
+            ],
+            "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+          }
+        ],
+        "reasons": [],
+        "limitations": [
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "CCCBDB lists these NH3 values from Herzberg (1966) without an re/r0/rg type comment. They are therefore treated as legacy spectroscopic reference values of unclear type, not as a confirmed equilibrium re structure. The owner-approved working length is 1.0124 Å, matching the CCCBDB Cartesian distance display even though the internal-coordinate table is rounded to 1.012 Å.",
+          "The reference geometry type is unclear; matching these coordinates validates only use of the owner-approved legacy input values, not equilibrium-structure agreement."
+        ],
+        "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+      },
+      "provenance": {
+        "backend_kind": "xtb",
+        "backend_version": {
+          "state": "value",
+          "value": "6.8.0"
+        },
+        "method_name": {
+          "state": "value",
+          "value": "GFN2-xTB"
+        },
+        "basis_name": {
+          "state": "not-applicable",
+          "value": null
+        },
+        "method_version": {
+          "state": "value",
+          "value": "native xtb 6.8.0 executable (not tblite or xtb-python)"
+        },
+        "numerical_settings": {},
+        "numerical_settings_complete": false,
+        "construction_note": "Constructed with BackendRunProvenance::from_output plus an explicit assertion that no separate basis/parameter-set identity exists beyond the GFN2-xTB method parameterization in the pinned xtb build; numerical settings are empty and explicitly NOT complete because the adapter pins none of xtb's internal numerical controls and none can be honestly reported."
+      },
+      "observed_provenance_validation": {
+        "status": "warning",
+        "reasons": [
+          "numerically relevant settings are not explicitly complete"
+        ],
+        "limitations": [
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability."
+        ],
+        "scope": "Provenance scope: exact metadata compatibility only; compatible provenance does not imply scientific accuracy."
+      },
+      "aggregate": {
+        "status": "warning",
+        "case_id": "NH3",
+        "compatible_case_report_count": 1,
+        "input_compatibility": {
+          "status": "pass",
+          "case_id": "NH3",
+          "atom_count_match": true,
+          "element_sequence_match": true,
+          "atomic_number_sequence_match": true,
+          "charge_match": true,
+          "multiplicity_match": true,
+          "finite_positions": true,
+          "reasons": [],
+          "limitations": [
+            "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+            "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+            "Exact reference atom ordering is required because observable indices are defined in that order."
+          ],
+          "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+        },
+        "output_validation_status": "pass",
+        "observed_provenance_status": "warning",
+        "geometry_validation_status": "warning",
+        "energy_regression": "not-performed-no-vetted-reference-supplied",
+        "limitations": [
+          "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification.",
+          "No part of this report is a broad scientific accuracy certification or a claim of transferability beyond the explicitly screened case.",
+          "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+          "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+          "Exact reference atom ordering is required because observable indices are defined in that order.",
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy.",
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability.",
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "CCCBDB lists these NH3 values from Herzberg (1966) without an re/r0/rg type comment. They are therefore treated as legacy spectroscopic reference values of unclear type, not as a confirmed equilibrium re structure. The owner-approved working length is 1.0124 Å, matching the CCCBDB Cartesian distance display even though the internal-coordinate table is rounded to 1.012 Å.",
+          "The reference geometry type is unclear; matching these coordinates validates only use of the owner-approved legacy input values, not equilibrium-structure agreement.",
+          "No vetted same-code regression energy reference was supplied, so energy regression was not performed."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      }
+    },
+    {
+      "case_id": "CO2",
+      "case_name": "carbon dioxide",
+      "case_phase": "gas phase",
+      "request": {
+        "atom_count": 3,
+        "atom_ids_in_order": [
+          1,
+          2,
+          3
+        ],
+        "elements_in_order": [
+          "C",
+          "O",
+          "O"
+        ],
+        "positions_angstrom_in_order": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.16005
+          ],
+          [
+            0.0,
+            0.0,
+            -1.16005
+          ]
+        ],
+        "total_charge_e": 0,
+        "multiplicity": 1,
+        "construction_note": "positions are angstroms exactly as tabulated in the static reference case; atom ids are the stable nonzero values 1..=n in reference input order; charge/multiplicity are the case's electronic-state input metadata"
+      },
+      "calculation": {
+        "status": "success",
+        "wall_time_ms": 262,
+        "error": null,
+        "request_construction_error": null,
+        "output": {
+          "energy_hartree": -10.30731621333,
+          "gradient_rows_hartree_per_bohr": 3,
+          "converged": true,
+          "backend_version": "6.8.0",
+          "method_name": "GFN2-xTB",
+          "method_version": "native xtb 6.8.0 executable (not tblite or xtb-python)",
+          "diagnostics": [
+            "implementation: native xtb 6.8.0 executable (not tblite or xtb-python)",
+            "scf convergence: *** convergence criteria satisfied after 7 iterations ***",
+            "termination: normal termination of xtb reported",
+            "process: exited with exit code: 0 in 0.259 s",
+            "xtb electron count: 16 (xTB explicit valence-electron convention)",
+            "bond orders: complete sparse WBO report (3/3 off-diagonal atom pairs); omitted-pair handling is vacuous and diagonal entries are not file evidence",
+            "stdout tail: [truncated] 0.000\n   full:        0.000       0.000      -0.000       0.000\nmolecular quadrupole (traceless):\n                xx          xy          yy          xz          yz          zz\n q only:        1.104       0.000       1.104       0.000       0.000      -2.208\n  q+dip:        1.533       0.000       1.533      -0.000       0.000      -3.066\n   full:        2.184      -0.000       2.184      -0.000       0.000      -4.368\n\n\n           -------------------------------------------------\n          | TOTAL ENERGY              -10.307316213327 Eh   |\n          | GRADIENT NORM               0.050863221263 Eh/α |\n          | HOMO-LUMO GAP               8.068053435596 eV   |\n           -------------------------------------------------\n\n------------------------------------------------------------------------\n * finished run on 2026/12/01 at 22:50:47.376     \n------------------------------------------------------------------------\n total:\n * wall-time:     0 d,  0 h,  0 min,  0.038 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.016 sec\n * ratio c/w:     0.416 speedup\n SCF:\n * wall-time:     0 d,  0 h,  0 min,  0.015 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.016 sec\n * ratio c/w:     1.047 speedup",
+            "stderr tail: Note: The following floating-point exceptions are signalling: IEEE_DENORMAL\nnormal termination of xtb"
+          ]
+        }
+      },
+      "usability": {
+        "status": "pass",
+        "converged": true,
+        "shape_and_finite_values_valid": true,
+        "reasons": [],
+        "limitations": [
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      },
+      "geometry": {
+        "status": "pass",
+        "case_id": "CO2",
+        "reference_kind": "re",
+        "reference_note": "Herzberg and Herzberg report re = 1.16005 × 10^-8 cm for CO2, numerically 1.16005 Å. The linear O-C-O construction imposes a 180° angle; no energy accuracy reference is implied.",
+        "reference_source_labels": [
+          "underlying reference"
+        ],
+        "observed_geometry_kind": "reference input construction",
+        "kind_compatibility": "compatible",
+        "groups": [
+          {
+            "label": "equivalent C-O bond lengths",
+            "kind": "bond-length",
+            "unit": "angstrom",
+            "reference_value": 1.16005,
+            "reference_value_status": "directly reported reference value",
+            "screening_limit": 0.03,
+            "values": [
+              1.16005,
+              1.16005
+            ],
+            "max_abs_deviation": 0.0,
+            "max_pairwise_spread": 0.0,
+            "within_screening_limit": true,
+            "status": "pass",
+            "extraction_error": null,
+            "reasons": [],
+            "limitations": [
+              "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables."
+            ],
+            "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+          },
+          {
+            "label": "linear O-C-O angle",
+            "kind": "bond-angle",
+            "unit": "degree",
+            "reference_value": 180.0,
+            "reference_value_status": "construction or symmetry derived",
+            "screening_limit": 3.0,
+            "values": [
+              180.0
+            ],
+            "max_abs_deviation": 0.0,
+            "max_pairwise_spread": 0.0,
+            "within_screening_limit": true,
+            "status": "pass",
+            "extraction_error": null,
+            "reasons": [],
+            "limitations": [
+              "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+              "This numerical reference value is construction/symmetry-derived and is not an independent experimental measurement."
+            ],
+            "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+          }
+        ],
+        "reasons": [],
+        "limitations": [
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "Herzberg and Herzberg report re = 1.16005 × 10^-8 cm for CO2, numerically 1.16005 Å. The linear O-C-O construction imposes a 180° angle; no energy accuracy reference is implied.",
+          "Reference-input coordinates check construction/input fidelity only; a single-point backend does not predict a geometry by reproducing its input."
+        ],
+        "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+      },
+      "provenance": {
+        "backend_kind": "xtb",
+        "backend_version": {
+          "state": "value",
+          "value": "6.8.0"
+        },
+        "method_name": {
+          "state": "value",
+          "value": "GFN2-xTB"
+        },
+        "basis_name": {
+          "state": "not-applicable",
+          "value": null
+        },
+        "method_version": {
+          "state": "value",
+          "value": "native xtb 6.8.0 executable (not tblite or xtb-python)"
+        },
+        "numerical_settings": {},
+        "numerical_settings_complete": false,
+        "construction_note": "Constructed with BackendRunProvenance::from_output plus an explicit assertion that no separate basis/parameter-set identity exists beyond the GFN2-xTB method parameterization in the pinned xtb build; numerical settings are empty and explicitly NOT complete because the adapter pins none of xtb's internal numerical controls and none can be honestly reported."
+      },
+      "observed_provenance_validation": {
+        "status": "warning",
+        "reasons": [
+          "numerically relevant settings are not explicitly complete"
+        ],
+        "limitations": [
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability."
+        ],
+        "scope": "Provenance scope: exact metadata compatibility only; compatible provenance does not imply scientific accuracy."
+      },
+      "aggregate": {
+        "status": "warning",
+        "case_id": "CO2",
+        "compatible_case_report_count": 1,
+        "input_compatibility": {
+          "status": "pass",
+          "case_id": "CO2",
+          "atom_count_match": true,
+          "element_sequence_match": true,
+          "atomic_number_sequence_match": true,
+          "charge_match": true,
+          "multiplicity_match": true,
+          "finite_positions": true,
+          "reasons": [],
+          "limitations": [
+            "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+            "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+            "Exact reference atom ordering is required because observable indices are defined in that order."
+          ],
+          "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+        },
+        "output_validation_status": "pass",
+        "observed_provenance_status": "warning",
+        "geometry_validation_status": "pass",
+        "energy_regression": "not-performed-no-vetted-reference-supplied",
+        "limitations": [
+          "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification.",
+          "No part of this report is a broad scientific accuracy certification or a claim of transferability beyond the explicitly screened case.",
+          "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+          "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+          "Exact reference atom ordering is required because observable indices are defined in that order.",
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy.",
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability.",
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "Herzberg and Herzberg report re = 1.16005 × 10^-8 cm for CO2, numerically 1.16005 Å. The linear O-C-O construction imposes a 180° angle; no energy accuracy reference is implied.",
+          "Reference-input coordinates check construction/input fidelity only; a single-point backend does not predict a geometry by reproducing its input.",
+          "No vetted same-code regression energy reference was supplied, so energy regression was not performed."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      }
+    },
+    {
+      "case_id": "H",
+      "case_name": "atomic hydrogen",
+      "case_phase": "gas phase",
+      "request": {
+        "atom_count": 1,
+        "atom_ids_in_order": [
+          1
+        ],
+        "elements_in_order": [
+          "H"
+        ],
+        "positions_angstrom_in_order": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "total_charge_e": 0,
+        "multiplicity": 2,
+        "construction_note": "positions are angstroms exactly as tabulated in the static reference case; atom ids are the stable nonzero values 1..=n in reference input order; charge/multiplicity are the case's electronic-state input metadata"
+      },
+      "calculation": {
+        "status": "success",
+        "wall_time_ms": 270,
+        "error": null,
+        "request_construction_error": null,
+        "output": {
+          "energy_hartree": -0.39348276394,
+          "gradient_rows_hartree_per_bohr": 1,
+          "converged": true,
+          "backend_version": "6.8.0",
+          "method_name": "GFN2-xTB",
+          "method_version": "native xtb 6.8.0 executable (not tblite or xtb-python)",
+          "diagnostics": [
+            "implementation: native xtb 6.8.0 executable (not tblite or xtb-python)",
+            "scf convergence: *** convergence criteria satisfied after 2 iterations ***",
+            "termination: normal termination of xtb reported",
+            "process: exited with exit code: 0 in 0.266 s",
+            "xtb electron count: 1 (xTB explicit valence-electron convention)",
+            "bond orders: complete sparse WBO report (0/0 off-diagonal atom pairs); omitted-pair handling is vacuous and diagonal entries are not file evidence",
+            "stdout tail: [truncated] 0.000\n   full:        0.000       0.000       0.000       0.000\nmolecular quadrupole (traceless):\n                xx          xy          yy          xz          yz          zz\n q only:        0.000       0.000       0.000       0.000       0.000       0.000\n  q+dip:        0.000       0.000       0.000       0.000       0.000       0.000\n   full:        0.000       0.000       0.000       0.000       0.000       0.000\n\n\n           -------------------------------------------------\n          | TOTAL ENERGY               -0.393482763936 Eh   |\n          | GRADIENT NORM               0.000000000000 Eh/α |\n          | HOMO-LUMO GAP               0.000000000000 eV   |\n           -------------------------------------------------\n\n------------------------------------------------------------------------\n * finished run on 2026/12/01 at 22:50:47.642     \n------------------------------------------------------------------------\n total:\n * wall-time:     0 d,  0 h,  0 min,  0.022 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.000 sec\n * ratio c/w:     0.000 speedup\n SCF:\n * wall-time:     0 d,  0 h,  0 min,  0.007 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.000 sec\n * ratio c/w:     0.000 speedup",
+            "stderr tail: Note: The following floating-point exceptions are signalling: IEEE_DENORMAL\nnormal termination of xtb",
+            "open-shell note: native GFN2-xTB uses restricted open-shell occupations without spin-polarization energy terms; this is not spGFN2-xTB and spin-state splittings are not spin-polarized results"
+          ]
+        }
+      },
+      "usability": {
+        "status": "pass",
+        "converged": true,
+        "shape_and_finite_values_valid": true,
+        "reasons": [],
+        "limitations": [
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      },
+      "geometry": {
+        "status": "warning",
+        "case_id": "H",
+        "reference_kind": "isolated atom point",
+        "reference_note": "Isolated-atom reference cases have no internal bond length or angle reference; the single nucleus is placed at the origin by explicit convention. This is a calculation input convention, not experimental geometry provenance.",
+        "reference_source_labels": [],
+        "observed_geometry_kind": "reference input construction",
+        "kind_compatibility": "not-applicable-no-internal-geometry",
+        "groups": [],
+        "reasons": [
+          "isolated-atom reference cases have no internal bond lengths or angles to screen"
+        ],
+        "limitations": [
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "Isolated-atom reference cases have no internal bond length or angle reference; the single nucleus is placed at the origin by explicit convention. This is a calculation input convention, not experimental geometry provenance."
+        ],
+        "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+      },
+      "provenance": {
+        "backend_kind": "xtb",
+        "backend_version": {
+          "state": "value",
+          "value": "6.8.0"
+        },
+        "method_name": {
+          "state": "value",
+          "value": "GFN2-xTB"
+        },
+        "basis_name": {
+          "state": "not-applicable",
+          "value": null
+        },
+        "method_version": {
+          "state": "value",
+          "value": "native xtb 6.8.0 executable (not tblite or xtb-python)"
+        },
+        "numerical_settings": {},
+        "numerical_settings_complete": false,
+        "construction_note": "Constructed with BackendRunProvenance::from_output plus an explicit assertion that no separate basis/parameter-set identity exists beyond the GFN2-xTB method parameterization in the pinned xtb build; numerical settings are empty and explicitly NOT complete because the adapter pins none of xtb's internal numerical controls and none can be honestly reported."
+      },
+      "observed_provenance_validation": {
+        "status": "warning",
+        "reasons": [
+          "numerically relevant settings are not explicitly complete"
+        ],
+        "limitations": [
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability."
+        ],
+        "scope": "Provenance scope: exact metadata compatibility only; compatible provenance does not imply scientific accuracy."
+      },
+      "aggregate": {
+        "status": "warning",
+        "case_id": "H",
+        "compatible_case_report_count": 1,
+        "input_compatibility": {
+          "status": "pass",
+          "case_id": "H",
+          "atom_count_match": true,
+          "element_sequence_match": true,
+          "atomic_number_sequence_match": true,
+          "charge_match": true,
+          "multiplicity_match": true,
+          "finite_positions": true,
+          "reasons": [],
+          "limitations": [
+            "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+            "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+            "Exact reference atom ordering is required because observable indices are defined in that order."
+          ],
+          "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+        },
+        "output_validation_status": "pass",
+        "observed_provenance_status": "warning",
+        "geometry_validation_status": "warning",
+        "energy_regression": "not-performed-no-vetted-reference-supplied",
+        "limitations": [
+          "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification.",
+          "No part of this report is a broad scientific accuracy certification or a claim of transferability beyond the explicitly screened case.",
+          "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+          "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+          "Exact reference atom ordering is required because observable indices are defined in that order.",
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy.",
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability.",
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "Isolated-atom reference cases have no internal bond length or angle reference; the single nucleus is placed at the origin by explicit convention. This is a calculation input convention, not experimental geometry provenance.",
+          "No vetted same-code regression energy reference was supplied, so energy regression was not performed."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      }
+    },
+    {
+      "case_id": "C",
+      "case_name": "atomic carbon",
+      "case_phase": "gas phase",
+      "request": {
+        "atom_count": 1,
+        "atom_ids_in_order": [
+          1
+        ],
+        "elements_in_order": [
+          "C"
+        ],
+        "positions_angstrom_in_order": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "total_charge_e": 0,
+        "multiplicity": 3,
+        "construction_note": "positions are angstroms exactly as tabulated in the static reference case; atom ids are the stable nonzero values 1..=n in reference input order; charge/multiplicity are the case's electronic-state input metadata"
+      },
+      "calculation": {
+        "status": "success",
+        "wall_time_ms": 286,
+        "error": null,
+        "request_construction_error": null,
+        "output": {
+          "energy_hartree": -1.79329637136,
+          "gradient_rows_hartree_per_bohr": 1,
+          "converged": true,
+          "backend_version": "6.8.0",
+          "method_name": "GFN2-xTB",
+          "method_version": "native xtb 6.8.0 executable (not tblite or xtb-python)",
+          "diagnostics": [
+            "implementation: native xtb 6.8.0 executable (not tblite or xtb-python)",
+            "scf convergence: *** convergence criteria satisfied after 3 iterations ***",
+            "termination: normal termination of xtb reported",
+            "process: exited with exit code: 0 in 0.283 s",
+            "xtb electron count: 4 (xTB explicit valence-electron convention)",
+            "bond orders: complete sparse WBO report (0/0 off-diagonal atom pairs); omitted-pair handling is vacuous and diagonal entries are not file evidence",
+            "stdout tail: [truncated] 0.000\n   full:        0.000       0.000       0.000       0.000\nmolecular quadrupole (traceless):\n                xx          xy          yy          xz          yz          zz\n q only:        0.000       0.000       0.000       0.000       0.000       0.000\n  q+dip:        0.000       0.000       0.000       0.000       0.000       0.000\n   full:        0.000       0.000      -0.000       0.000       0.000      -0.000\n\n\n           -------------------------------------------------\n          | TOTAL ENERGY               -1.793296371365 Eh   |\n          | GRADIENT NORM               0.000000000000 Eh/α |\n          | HOMO-LUMO GAP               0.000000000000 eV   |\n           -------------------------------------------------\n\n------------------------------------------------------------------------\n * finished run on 2026/12/01 at 22:50:47.929     \n------------------------------------------------------------------------\n total:\n * wall-time:     0 d,  0 h,  0 min,  0.027 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.062 sec\n * ratio c/w:     2.293 speedup\n SCF:\n * wall-time:     0 d,  0 h,  0 min,  0.009 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.047 sec\n * ratio c/w:     5.241 speedup",
+            "stderr tail: Note: The following floating-point exceptions are signalling: IEEE_DENORMAL\nnormal termination of xtb",
+            "open-shell note: native GFN2-xTB uses restricted open-shell occupations without spin-polarization energy terms; this is not spGFN2-xTB and spin-state splittings are not spin-polarized results"
+          ]
+        }
+      },
+      "usability": {
+        "status": "pass",
+        "converged": true,
+        "shape_and_finite_values_valid": true,
+        "reasons": [],
+        "limitations": [
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      },
+      "geometry": {
+        "status": "warning",
+        "case_id": "C",
+        "reference_kind": "isolated atom point",
+        "reference_note": "Isolated-atom reference cases have no internal bond length or angle reference; the single nucleus is placed at the origin by explicit convention. This is a calculation input convention, not experimental geometry provenance.",
+        "reference_source_labels": [],
+        "observed_geometry_kind": "reference input construction",
+        "kind_compatibility": "not-applicable-no-internal-geometry",
+        "groups": [],
+        "reasons": [
+          "isolated-atom reference cases have no internal bond lengths or angles to screen"
+        ],
+        "limitations": [
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "Isolated-atom reference cases have no internal bond length or angle reference; the single nucleus is placed at the origin by explicit convention. This is a calculation input convention, not experimental geometry provenance."
+        ],
+        "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+      },
+      "provenance": {
+        "backend_kind": "xtb",
+        "backend_version": {
+          "state": "value",
+          "value": "6.8.0"
+        },
+        "method_name": {
+          "state": "value",
+          "value": "GFN2-xTB"
+        },
+        "basis_name": {
+          "state": "not-applicable",
+          "value": null
+        },
+        "method_version": {
+          "state": "value",
+          "value": "native xtb 6.8.0 executable (not tblite or xtb-python)"
+        },
+        "numerical_settings": {},
+        "numerical_settings_complete": false,
+        "construction_note": "Constructed with BackendRunProvenance::from_output plus an explicit assertion that no separate basis/parameter-set identity exists beyond the GFN2-xTB method parameterization in the pinned xtb build; numerical settings are empty and explicitly NOT complete because the adapter pins none of xtb's internal numerical controls and none can be honestly reported."
+      },
+      "observed_provenance_validation": {
+        "status": "warning",
+        "reasons": [
+          "numerically relevant settings are not explicitly complete"
+        ],
+        "limitations": [
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability."
+        ],
+        "scope": "Provenance scope: exact metadata compatibility only; compatible provenance does not imply scientific accuracy."
+      },
+      "aggregate": {
+        "status": "warning",
+        "case_id": "C",
+        "compatible_case_report_count": 1,
+        "input_compatibility": {
+          "status": "pass",
+          "case_id": "C",
+          "atom_count_match": true,
+          "element_sequence_match": true,
+          "atomic_number_sequence_match": true,
+          "charge_match": true,
+          "multiplicity_match": true,
+          "finite_positions": true,
+          "reasons": [],
+          "limitations": [
+            "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+            "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+            "Exact reference atom ordering is required because observable indices are defined in that order."
+          ],
+          "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+        },
+        "output_validation_status": "pass",
+        "observed_provenance_status": "warning",
+        "geometry_validation_status": "warning",
+        "energy_regression": "not-performed-no-vetted-reference-supplied",
+        "limitations": [
+          "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification.",
+          "No part of this report is a broad scientific accuracy certification or a claim of transferability beyond the explicitly screened case.",
+          "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+          "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+          "Exact reference atom ordering is required because observable indices are defined in that order.",
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy.",
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability.",
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "Isolated-atom reference cases have no internal bond length or angle reference; the single nucleus is placed at the origin by explicit convention. This is a calculation input convention, not experimental geometry provenance.",
+          "No vetted same-code regression energy reference was supplied, so energy regression was not performed."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      }
+    },
+    {
+      "case_id": "N",
+      "case_name": "atomic nitrogen",
+      "case_phase": "gas phase",
+      "request": {
+        "atom_count": 1,
+        "atom_ids_in_order": [
+          1
+        ],
+        "elements_in_order": [
+          "N"
+        ],
+        "positions_angstrom_in_order": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "total_charge_e": 0,
+        "multiplicity": 4,
+        "construction_note": "positions are angstroms exactly as tabulated in the static reference case; atom ids are the stable nonzero values 1..=n in reference input order; charge/multiplicity are the case's electronic-state input metadata"
+      },
+      "calculation": {
+        "status": "success",
+        "wall_time_ms": 304,
+        "error": null,
+        "request_construction_error": null,
+        "output": {
+          "energy_hartree": -2.60582416128,
+          "gradient_rows_hartree_per_bohr": 1,
+          "converged": true,
+          "backend_version": "6.8.0",
+          "method_name": "GFN2-xTB",
+          "method_version": "native xtb 6.8.0 executable (not tblite or xtb-python)",
+          "diagnostics": [
+            "implementation: native xtb 6.8.0 executable (not tblite or xtb-python)",
+            "scf convergence: *** convergence criteria satisfied after 3 iterations ***",
+            "termination: normal termination of xtb reported",
+            "process: exited with exit code: 0 in 0.300 s",
+            "xtb electron count: 5 (xTB explicit valence-electron convention)",
+            "bond orders: complete sparse WBO report (0/0 off-diagonal atom pairs); omitted-pair handling is vacuous and diagonal entries are not file evidence",
+            "stdout tail: [truncated] 0.000\n   full:        0.000       0.000       0.000       0.000\nmolecular quadrupole (traceless):\n                xx          xy          yy          xz          yz          zz\n q only:        0.000       0.000       0.000       0.000       0.000       0.000\n  q+dip:        0.000       0.000       0.000       0.000       0.000       0.000\n   full:        0.000       0.000       0.000       0.000       0.000       0.000\n\n\n           -------------------------------------------------\n          | TOTAL ENERGY               -2.605824161279 Eh   |\n          | GRADIENT NORM               0.000000000000 Eh/α |\n          | HOMO-LUMO GAP               0.000000000000 eV   |\n           -------------------------------------------------\n\n------------------------------------------------------------------------\n * finished run on 2026/12/01 at 22:50:48.235     \n------------------------------------------------------------------------\n total:\n * wall-time:     0 d,  0 h,  0 min,  0.028 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.109 sec\n * ratio c/w:     3.899 speedup\n SCF:\n * wall-time:     0 d,  0 h,  0 min,  0.009 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.094 sec\n * ratio c/w:    10.166 speedup",
+            "stderr tail: Note: The following floating-point exceptions are signalling: IEEE_DENORMAL\nnormal termination of xtb",
+            "open-shell note: native GFN2-xTB uses restricted open-shell occupations without spin-polarization energy terms; this is not spGFN2-xTB and spin-state splittings are not spin-polarized results"
+          ]
+        }
+      },
+      "usability": {
+        "status": "pass",
+        "converged": true,
+        "shape_and_finite_values_valid": true,
+        "reasons": [],
+        "limitations": [
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      },
+      "geometry": {
+        "status": "warning",
+        "case_id": "N",
+        "reference_kind": "isolated atom point",
+        "reference_note": "Isolated-atom reference cases have no internal bond length or angle reference; the single nucleus is placed at the origin by explicit convention. This is a calculation input convention, not experimental geometry provenance.",
+        "reference_source_labels": [],
+        "observed_geometry_kind": "reference input construction",
+        "kind_compatibility": "not-applicable-no-internal-geometry",
+        "groups": [],
+        "reasons": [
+          "isolated-atom reference cases have no internal bond lengths or angles to screen"
+        ],
+        "limitations": [
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "Isolated-atom reference cases have no internal bond length or angle reference; the single nucleus is placed at the origin by explicit convention. This is a calculation input convention, not experimental geometry provenance."
+        ],
+        "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+      },
+      "provenance": {
+        "backend_kind": "xtb",
+        "backend_version": {
+          "state": "value",
+          "value": "6.8.0"
+        },
+        "method_name": {
+          "state": "value",
+          "value": "GFN2-xTB"
+        },
+        "basis_name": {
+          "state": "not-applicable",
+          "value": null
+        },
+        "method_version": {
+          "state": "value",
+          "value": "native xtb 6.8.0 executable (not tblite or xtb-python)"
+        },
+        "numerical_settings": {},
+        "numerical_settings_complete": false,
+        "construction_note": "Constructed with BackendRunProvenance::from_output plus an explicit assertion that no separate basis/parameter-set identity exists beyond the GFN2-xTB method parameterization in the pinned xtb build; numerical settings are empty and explicitly NOT complete because the adapter pins none of xtb's internal numerical controls and none can be honestly reported."
+      },
+      "observed_provenance_validation": {
+        "status": "warning",
+        "reasons": [
+          "numerically relevant settings are not explicitly complete"
+        ],
+        "limitations": [
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability."
+        ],
+        "scope": "Provenance scope: exact metadata compatibility only; compatible provenance does not imply scientific accuracy."
+      },
+      "aggregate": {
+        "status": "warning",
+        "case_id": "N",
+        "compatible_case_report_count": 1,
+        "input_compatibility": {
+          "status": "pass",
+          "case_id": "N",
+          "atom_count_match": true,
+          "element_sequence_match": true,
+          "atomic_number_sequence_match": true,
+          "charge_match": true,
+          "multiplicity_match": true,
+          "finite_positions": true,
+          "reasons": [],
+          "limitations": [
+            "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+            "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+            "Exact reference atom ordering is required because observable indices are defined in that order."
+          ],
+          "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+        },
+        "output_validation_status": "pass",
+        "observed_provenance_status": "warning",
+        "geometry_validation_status": "warning",
+        "energy_regression": "not-performed-no-vetted-reference-supplied",
+        "limitations": [
+          "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification.",
+          "No part of this report is a broad scientific accuracy certification or a claim of transferability beyond the explicitly screened case.",
+          "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+          "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+          "Exact reference atom ordering is required because observable indices are defined in that order.",
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy.",
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability.",
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "Isolated-atom reference cases have no internal bond length or angle reference; the single nucleus is placed at the origin by explicit convention. This is a calculation input convention, not experimental geometry provenance.",
+          "No vetted same-code regression energy reference was supplied, so energy regression was not performed."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      }
+    },
+    {
+      "case_id": "O",
+      "case_name": "atomic oxygen",
+      "case_phase": "gas phase",
+      "request": {
+        "atom_count": 1,
+        "atom_ids_in_order": [
+          1
+        ],
+        "elements_in_order": [
+          "O"
+        ],
+        "positions_angstrom_in_order": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "total_charge_e": 0,
+        "multiplicity": 3,
+        "construction_note": "positions are angstroms exactly as tabulated in the static reference case; atom ids are the stable nonzero values 1..=n in reference input order; charge/multiplicity are the case's electronic-state input metadata"
+      },
+      "calculation": {
+        "status": "success",
+        "wall_time_ms": 284,
+        "error": null,
+        "request_construction_error": null,
+        "output": {
+          "energy_hartree": -3.76760695038,
+          "gradient_rows_hartree_per_bohr": 1,
+          "converged": true,
+          "backend_version": "6.8.0",
+          "method_name": "GFN2-xTB",
+          "method_version": "native xtb 6.8.0 executable (not tblite or xtb-python)",
+          "diagnostics": [
+            "implementation: native xtb 6.8.0 executable (not tblite or xtb-python)",
+            "scf convergence: *** convergence criteria satisfied after 2 iterations ***",
+            "termination: normal termination of xtb reported",
+            "process: exited with exit code: 0 in 0.280 s",
+            "xtb electron count: 6 (xTB explicit valence-electron convention)",
+            "bond orders: complete sparse WBO report (0/0 off-diagonal atom pairs); omitted-pair handling is vacuous and diagonal entries are not file evidence",
+            "stdout tail: [truncated] 0.000\n   full:        0.000       0.000       0.000       0.000\nmolecular quadrupole (traceless):\n                xx          xy          yy          xz          yz          zz\n q only:        0.000       0.000       0.000       0.000       0.000       0.000\n  q+dip:        0.000       0.000       0.000       0.000       0.000       0.000\n   full:        0.000       0.000       0.000       0.000       0.000       0.000\n\n\n           -------------------------------------------------\n          | TOTAL ENERGY               -3.767606950376 Eh   |\n          | GRADIENT NORM               0.000000000000 Eh/α |\n          | HOMO-LUMO GAP               0.000000000000 eV   |\n           -------------------------------------------------\n\n------------------------------------------------------------------------\n * finished run on 2026/12/01 at 22:50:48.521     \n------------------------------------------------------------------------\n total:\n * wall-time:     0 d,  0 h,  0 min,  0.022 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.016 sec\n * ratio c/w:     0.706 speedup\n SCF:\n * wall-time:     0 d,  0 h,  0 min,  0.007 sec\n *  cpu-time:     0 d,  0 h,  0 min,  0.000 sec\n * ratio c/w:     0.000 speedup",
+            "stderr tail: Note: The following floating-point exceptions are signalling: IEEE_DENORMAL\nnormal termination of xtb",
+            "open-shell note: native GFN2-xTB uses restricted open-shell occupations without spin-polarization energy terms; this is not spGFN2-xTB and spin-state splittings are not spin-polarized results"
+          ]
+        }
+      },
+      "usability": {
+        "status": "pass",
+        "converged": true,
+        "shape_and_finite_values_valid": true,
+        "reasons": [],
+        "limitations": [
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      },
+      "geometry": {
+        "status": "warning",
+        "case_id": "O",
+        "reference_kind": "isolated atom point",
+        "reference_note": "Isolated-atom reference cases have no internal bond length or angle reference; the single nucleus is placed at the origin by explicit convention. This is a calculation input convention, not experimental geometry provenance.",
+        "reference_source_labels": [],
+        "observed_geometry_kind": "reference input construction",
+        "kind_compatibility": "not-applicable-no-internal-geometry",
+        "groups": [],
+        "reasons": [
+          "isolated-atom reference cases have no internal bond lengths or angles to screen"
+        ],
+        "limitations": [
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "Isolated-atom reference cases have no internal bond length or angle reference; the single nucleus is placed at the origin by explicit convention. This is a calculation input convention, not experimental geometry provenance."
+        ],
+        "scope": "Geometry scope: internal-coordinate screening for a specified reference-case geometry only; this is not a prediction of experimental structure or general chemical accuracy."
+      },
+      "provenance": {
+        "backend_kind": "xtb",
+        "backend_version": {
+          "state": "value",
+          "value": "6.8.0"
+        },
+        "method_name": {
+          "state": "value",
+          "value": "GFN2-xTB"
+        },
+        "basis_name": {
+          "state": "not-applicable",
+          "value": null
+        },
+        "method_version": {
+          "state": "value",
+          "value": "native xtb 6.8.0 executable (not tblite or xtb-python)"
+        },
+        "numerical_settings": {},
+        "numerical_settings_complete": false,
+        "construction_note": "Constructed with BackendRunProvenance::from_output plus an explicit assertion that no separate basis/parameter-set identity exists beyond the GFN2-xTB method parameterization in the pinned xtb build; numerical settings are empty and explicitly NOT complete because the adapter pins none of xtb's internal numerical controls and none can be honestly reported."
+      },
+      "observed_provenance_validation": {
+        "status": "warning",
+        "reasons": [
+          "numerically relevant settings are not explicitly complete"
+        ],
+        "limitations": [
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability."
+        ],
+        "scope": "Provenance scope: exact metadata compatibility only; compatible provenance does not imply scientific accuracy."
+      },
+      "aggregate": {
+        "status": "warning",
+        "case_id": "O",
+        "compatible_case_report_count": 1,
+        "input_compatibility": {
+          "status": "pass",
+          "case_id": "O",
+          "atom_count_match": true,
+          "element_sequence_match": true,
+          "atomic_number_sequence_match": true,
+          "charge_match": true,
+          "multiplicity_match": true,
+          "finite_positions": true,
+          "reasons": [],
+          "limitations": [
+            "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+            "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+            "Exact reference atom ordering is required because observable indices are defined in that order."
+          ],
+          "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+        },
+        "output_validation_status": "pass",
+        "observed_provenance_status": "warning",
+        "geometry_validation_status": "warning",
+        "energy_regression": "not-performed-no-vetted-reference-supplied",
+        "limitations": [
+          "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification.",
+          "No part of this report is a broad scientific accuracy certification or a claim of transferability beyond the explicitly screened case.",
+          "Compatibility checks chemical identity/order (exact element symbols and atomic numbers), charge and multiplicity only; it does not check scientific support by any backend.",
+          "All static reference cases are neutral gas-phase species; the backend input interface has no solvent or environment field to compare.",
+          "Exact reference atom ordering is required because observable indices are defined in that order.",
+          "Shape, finiteness and convergence checks are necessary input/output hygiene only; they do not validate chemical accuracy.",
+          "Provenance matching is exact and case-sensitive. Missing, unknown, empty or non-applicable metadata is explicit and is never silently treated as equal.",
+          "Observed-provenance completeness does not compare the run with a reference calculation and does not validate scientific suitability.",
+          "Geometry screening does not certify equilibrium-structure prediction, vibrationally averaged structure prediction, or accuracy outside the screened observables.",
+          "Isolated-atom reference cases have no internal bond length or angle reference; the single nucleus is placed at the origin by explicit convention. This is a calculation input convention, not experimental geometry provenance.",
+          "No vetted same-code regression energy reference was supplied, so energy regression was not performed."
+        ],
+        "scope": "Validation scope: these are structured screening checks for the specified reference cases and explicitly matching inputs only; they are not broad scientific accuracy certification."
+      }
+    }
+  ],
+  "energy_regression": {
+    "status": "not-performed",
+    "vetted_references_supplied": 0,
+    "reasons": [
+      "No vetted same-code, same-method, same-version, same-settings energy-regression references were supplied to this harness; an empty energy-reference slice is passed to validate_single_point_against_compatible_cases for every case.",
+      "The static reference cases deliberately ship no raw total-energy accuracy references, and this harness does not invent, download or derive any."
+    ],
+    "limitations": [
+      "A passing same-code energy regression detects numerical change only for the vetted reference point; it does not establish absolute or relative energy accuracy.",
+      "Because no regression was performed, nothing in this report is evidence about total-energy correctness in either direction."
+    ],
+    "scope": "Energy scope: same-code, same-method, same-version, same-settings regression at a compatible reference input geometry only; raw total energies are not compared across different implementations or methods."
+  },
+  "finite_difference": {
+    "status": "not-comparable",
+    "displaced_points_executed": 0,
+    "reasons": [
+      "The harness executes no displaced single-point calculations, so no finite-difference gradient was ever constructed and no analytic/finite-difference comparison exists.",
+      "No owner-approved xTB finite-difference protocol exists in the validation APIs, so there is no protocol to assess xTB metadata against."
+    ],
+    "limitations": [
+      "A passing finite-difference screen checks internal numerical consistency at the tested geometry; it does not certify force accuracy at other geometries or for other electronic states.",
+      "Nothing in this report is evidence about gradient or force correctness in either direction."
+    ],
+    "scope": "Gradient scope: consistency screening between an analytic Cartesian gradient and explicitly protocol-compliant central finite differences only; this is not a force accuracy certification.",
+    "pyscf_metadata_assessment": null
+  }
+}
