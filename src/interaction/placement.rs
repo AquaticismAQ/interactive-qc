@@ -1,8 +1,7 @@
 //! Camera-facing placement-plane mathematics and drag cancellation logic.
 //!
 //! Placement uses a plane whose normal is the camera forward direction and
-//! which passes through the current focus point, or the world origin when
-//! nothing is focused.  The plane is captured when an in-viewport placement
+//! which passes through the camera's orbit target. The plane is captured when an in-viewport placement
 //! begins.  This module does not generate pointer rays from a projection;
 //! integration supplies a [`Ray`] for each pointer sample, keeping the logic
 //! independent of Bevy cameras and window coordinates.
@@ -127,16 +126,11 @@ impl PlacementPlane {
 
     /// Creates a plane perpendicular to the camera view direction.
     ///
-    /// The plane passes through `focus_point` when it is supplied and finite;
-    /// otherwise it passes through the world origin.  Its normal is the
-    /// camera's forward direction.
-    pub fn camera_facing(camera: &CameraRig, focus_point: Option<Vec3>) -> Self {
-        let point = match focus_point {
-            Some(point) if point.is_finite() => point,
-            _ => Vec3::ZERO,
-        };
+    /// The plane passes through the camera's orbit target, including after
+    /// panning, and its normal is the camera's forward direction.
+    pub fn camera_facing(camera: &CameraRig) -> Self {
         Self {
-            point,
+            point: camera.target(),
             normal: camera.basis().forward,
         }
     }
@@ -173,15 +167,15 @@ impl PlacementPlane {
 ///
 /// Rules:
 ///
-/// - empty focus → `None`, so callers use the scene origin;
+/// - empty focus → `None`;
 /// - atom focus → that atom's position;
 /// - molecule focus → its anchor atom's position (the anchor is the stable
 ///   interaction reference followed across graph changes);
 /// - bond focus → midpoint of its endpoints when the bond and both endpoint
 ///   positions are available.
 ///
-/// This helper is deliberately optional.  Integration may choose a different
-/// documented focus point and pass it to [`PlacementPlane::camera_facing`].
+/// This helper is also useful for locating focused objects independently of
+/// the camera-centered placement plane.
 pub fn focus_point(
     focus: &Focus,
     graph: &GraphSnapshot,
@@ -581,22 +575,27 @@ mod tests {
     }
 
     #[test]
-    fn camera_facing_plane_uses_origin_without_focus_and_camera_forward_normal() {
+    fn camera_facing_plane_tracks_camera_target_and_orientation() {
         let camera = CameraRig::new(Vec3::ZERO, 0.0, 0.0, 4.0);
-        let plane = PlacementPlane::camera_facing(&camera, None);
+        let plane = PlacementPlane::camera_facing(&camera);
 
         assert_vec3_close(plane.point, Vec3::ZERO);
         assert_vec3_close(plane.normal, Vec3::NEG_Z);
     }
 
     #[test]
-    fn camera_facing_plane_passes_through_supplied_focus_point() {
-        let camera = CameraRig::new(Vec3::ZERO, 0.0, 0.0, 4.0);
-        let focus = Vec3::new(1.0, 2.0, 3.0);
-        let plane = PlacementPlane::camera_facing(&camera, Some(focus));
+    fn placement_at_view_center_follows_a_panned_and_rotated_camera() {
+        let target = Vec3::new(3.0, -2.0, 8.0);
+        let camera = CameraRig::new(target, 0.7, 0.4, 4.0);
+        let plane = PlacementPlane::camera_facing(&camera);
+        let basis = camera.basis();
+        let intersection = plane
+            .intersect_ray(Ray::new(basis.position, basis.forward).unwrap())
+            .unwrap();
 
-        assert_vec3_close(plane.point, focus);
-        assert!(plane.signed_distance(focus).abs() < f32::EPSILON);
+        assert_vec3_close(plane.point, target);
+        assert_vec3_close(plane.normal, basis.forward);
+        assert_vec3_close(intersection.point, target);
     }
 
     #[test]

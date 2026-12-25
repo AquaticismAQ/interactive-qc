@@ -281,7 +281,7 @@ static PROCESS_CALCULATION_NONCE_ALLOCATOR: AtomicU64 = AtomicU64::new(0);
 /// calculation attempt.
 fn mint_process_unique_calculation_nonce() -> u64 {
     PROCESS_CALCULATION_NONCE_ALLOCATOR
-        .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
             current.checked_add(1)
         })
         .expect("process-wide calculation nonce allocator exhausted")

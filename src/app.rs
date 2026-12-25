@@ -2779,8 +2779,7 @@ fn viewport_input(
             );
             match (activation, ray) {
                 (Ok(Some(_)), Some(ray)) => {
-                    let focus_point = focus_placement_point(&session.0, focus.0.focus());
-                    let plane = PlacementPlane::camera_facing(&rig.0, focus_point);
+                    let plane = PlacementPlane::camera_facing(&rig.0);
                     let effect = placement_machine.0.handle_event(
                         PlacementEvent::Begin {
                             position: center_physical,
@@ -3188,8 +3187,7 @@ fn viewport_input(
         && let Some(ray) = current_ray
     {
         if !placement_machine.0.is_active() {
-            let focus_point = focus_placement_point(&session.0, focus.0.focus());
-            let plane = PlacementPlane::camera_facing(&rig.0, focus_point);
+            let plane = PlacementPlane::camera_facing(&rig.0);
             placement_effect = Some(placement_machine.0.handle_event(
                 PlacementEvent::Begin {
                     position: cursor_physical,
@@ -10789,7 +10787,7 @@ mod tests {
     fn begun_placement_machine() -> PlacementStateMachine {
         let mut machine = PlacementStateMachine::new();
         let ray = InteractionRay::new(Vec3::ZERO, Vec3::Z).expect("valid test ray");
-        let plane = PlacementPlane::camera_facing(&CameraRig::default(), None);
+        let plane = PlacementPlane::camera_facing(&CameraRig::default());
         let effect = machine.handle_event(
             PlacementEvent::Begin {
                 position: Vec2::new(50.0, 50.0),

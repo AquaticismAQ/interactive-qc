@@ -25,7 +25,6 @@ use crate::interaction::{
     CameraRig, Focus, FocusModel, FocusReconciliation, FocusTransition, GraphError, GraphSnapshot,
     HitTarget, InputGate, InteractionCommand, PlacementEffect, PlacementEvent, PlacementPlane,
     PlacementStateMachine, Ray, ViewportInputEvent, ViewportInteraction, apply_camera_command,
-    focus_point,
 };
 use crate::presentation::geometry::{
     AtomDisplayRadiusPolicy, DEFAULT_BOND_DISPLAY_RADIUS_WORLD, GeometryError,
@@ -531,21 +530,17 @@ impl ViewportState {
         reconciliation
     }
 
-    /// Begins camera-facing placement using the conventional focus point.
+    /// Begins camera-facing placement at the camera's orbit target.
     ///
-    /// The plane passes through the current focus point or the world origin when
-    /// focus is empty.  The caller supplies the world-space ray generated from
+    /// The caller supplies the world-space ray generated from
     /// the active Bevy camera; this method performs no projection math itself.
-    pub fn begin_placement_at_focus(
+    pub fn begin_placement_at_camera_target(
         &mut self,
         position: Vec2,
         ray: Ray,
-        graph: &GraphSnapshot,
-        atom_positions: &BTreeMap<InteractionAtomId, Vec3>,
         gate: InputGate,
     ) -> PlacementEffect {
-        let focus_point = focus_point(self.focus_model.focus(), graph, atom_positions);
-        let plane = PlacementPlane::camera_facing(&self.camera_rig, focus_point);
+        let plane = PlacementPlane::camera_facing(&self.camera_rig);
         let effect = self.placement.handle_event(
             PlacementEvent::Begin {
                 position,

@@ -1547,8 +1547,8 @@ pub fn drive_atom_placement_system(
         viewport.move_placement(position, ray, gate)
     } else {
         match begin_context.expect("begin context is computed for inactive pressed placement") {
-            Ok((graph, atom_positions)) => {
-                viewport.begin_placement_at_focus(position, ray, &graph, &atom_positions, gate)
+            Ok((_graph, _atom_positions)) => {
+                viewport.begin_placement_at_camera_target(position, ray, gate)
             }
             Err(error) => {
                 diagnostics.last_error = Some(error);
