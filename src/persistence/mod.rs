@@ -32,7 +32,8 @@
 //!   module. Preferences schema version 2 introduced the backend field,
 //!   schema version 3 added the explicit xTB electronic-temperature override,
 //!   and schema version 4 adds the `show_bond_orders` display toggle;
-//!   version-1, version-2 and version-3 files are migrated on load (see
+//!   schema version 5 adds the startup notice preference; versions 1 through 4
+//!   are migrated on load (see
 //!   [`io`]).
 //!
 //! Per the binding decisions, nuclei and the **total** electronic state are

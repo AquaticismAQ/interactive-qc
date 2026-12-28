@@ -29,13 +29,13 @@ connectivity-cause-mode-mismatch = the cached analysis mode is { $cached-mode } 
 connectivity-cause-threshold-mismatch = the cached hysteresis thresholds ({ $cached-thresholds }) are superseded bond-analysis thresholds that do not match the active hysteresis thresholds ({ $active-thresholds })
 connectivity-cause-thresholds-missing = the cached hysteresis thresholds are missing, so exact equality with the active hysteresis thresholds ({ $active-thresholds }) cannot be established
 connectivity-currentness-summary-current = Derived connectivity cache is current for calculation generation { $generation } in { $mode } with matching structure revision and hysteresis thresholds. It remains approximate analysis output, not authoritative chemistry.
-connectivity-currentness-summary-not-current = Derived connectivity cache must not be presented as current approximate analysis because { $reasons }. Derived connectivity is approximate analysis output, not authoritative chemistry; hidden or omitted derived connectivity is not evidence of absent bonding.
+connectivity-currentness-summary-not-current = Derived connectivity cache must not be presented as current approximate analysis because { $reasons }.
 input-charge-in-elementary-charges = { $charge } { $unit }
 count-with-noun = { $count } { $noun }
 render-skip-object-singular = object
 render-skip-object-plural = objects
 render-skip-further-skips-suffix = ; and { $remaining } further skip(s) recorded in the log
-render-skip-notice = Rendering skipped { $count } { $objects } because endpoint atoms were missing or geometry was not representable. Hidden geometry is not evidence of absent atoms or absent bonding; nothing was silently discarded. Exact reasons: { $detail }{ $suffix }
+render-skip-notice = Rendering skipped { $count } { $objects } because endpoint atoms were missing or geometry was not representable. Exact reasons: { $detail }{ $suffix }
 undo-redo-no-redo-history = There is no undone authoritative edit to redo.
 undo-redo-no-undo-history = There is no authoritative edit to undo.
 operation-undo = Undo
@@ -47,7 +47,7 @@ presentation-0-or-positive-integer = 0 or positive integer
 presentation-a-failed-step-is-held-retry-it-explicitly-before-continuous = A failed step is held. Retry it explicitly before continuous playback can resume.
 presentation-a-failed-step-is-held-retry-it-explicitly-before-requesting = A failed step is held; retry it explicitly before requesting another step.
 presentation-a-single-step-request-is-already-in-progress = A single-step request is already in progress.
-presentation-a-valid-form-creates-authoritative-input-bookkeeping-only-it-does = A valid form creates authoritative input bookkeeping only. It does not claim backend support, predictive accuracy, or a ground-state multiplicity.
+presentation-a-valid-form-creates-authoritative-input-bookkeeping-only-it-does = A valid form records the configured inputs.
 presentation-adding-this-many-electrons-exceeds-the-representable-total-electron-count = adding this many electrons exceeds the representable total electron count
 presentation-all-118-elements-are-shown-scientific-quick-add-availability-detailed = All 118 elements are shown. Scientific quick-add availability, detailed isotope availability, and unevaluated backend support are separate facts.
 presentation-apply-speed = Apply speed
@@ -68,7 +68,7 @@ presentation-atom-placement-cancelled-by-escape = atom placement cancelled by Es
 presentation-atom-placement-input-retained-for-correction-after-failed-application = atom placement input retained for correction after failed application
 presentation-atom-placement-preview-cancelled = Atom placement preview cancelled.
 presentation-automatic-lowest-valid = automatic lowest valid
-presentation-automatic-multiplicity-means-only-the-lowest-mathematically-valid-value-sing = Automatic multiplicity means only the lowest mathematically valid value (singlet for even electron count, doublet for odd). It is not a ground-state prediction.
+presentation-automatic-multiplicity-means-only-the-lowest-mathematically-valid-value-sing = Automatic multiplicity selects the lowest valid value: singlet for an even electron count, doublet for an odd count.
 presentation-backend-failure = backend failure
 presentation-backend-unavailable = backend unavailable
 presentation-be = BE ?
@@ -96,7 +96,6 @@ presentation-ctrl-z-undo-ctrl-y-or-ctrl-shift-z-redo = Ctrl+Z: undo; Ctrl+Y or C
 presentation-delete-delete-a-focused-single-atom-using-the-same-validated = Delete: delete a focused atom or molecule-scale connected component using validated commands; dependent derived connectivity is removed with the atoms.
 presentation-depth = depth  ─────●─────
 presentation-derived-bond = derived bond
-presentation-derived-displayed-bonds-do-not-establish-predictive-chemistry-they-are = Derived/displayed bonds do not establish predictive chemistry; they are approximate analysis output, not authoritative bonding truth.
 presentation-detailed-add = detailed add
 presentation-detailed-add-remains-available-for-explicit-tabulated-isotope-selection = Detailed add remains available for explicit tabulated isotope selection.
 presentation-detailed-configuration = detailed configuration
@@ -153,7 +152,7 @@ presentation-no-viewport-placement-target-is-currently-active-drag-the-preview =
 presentation-non-finite-force = non-finite force
 presentation-not-yet-measured = not yet measured
 presentation-notes = notes
-presentation-object-rows-correspond-to-the-right-click-target-disabled-manual = Object rows correspond to the right-click target. Disabled manual interventions are approximate user interventions, not predicted reactions.
+presentation-object-rows-correspond-to-the-right-click-target-disabled-manual = Object rows correspond to the right-click target.
 presentation-oldest-ordered-uncommitted-work = oldest ordered uncommitted work:
 presentation-oldest-step-needs-calculation = oldest step needs calculation
 presentation-only-the-total-system-multiplicity-controls-the-combined-calculation = Only the total-system multiplicity controls the combined calculation.
@@ -294,7 +293,7 @@ presentation-the-focused-atom-no-longer-exists-in-the-authoritative-scene = the 
 presentation-the-focused-bond-id-is-not-a-valid-nonzero-domain = the focused bond ID is not a valid nonzero domain ID
 presentation-the-focused-derived-bond-is-absent-from-the-current-connectivity = the focused derived bond is absent from the current connectivity cache
 presentation-the-focused-molecule-anchor-id-is-not-a-valid-nonzero = the focused molecule anchor ID is not a valid nonzero domain ID
-presentation-this-bond-record-does-not-predict-formation-or-cleavage-outcomes = this bond record does not predict formation or cleavage outcomes
+presentation-this-bond-record-does-not-predict-formation-or-cleavage-outcomes = approximate bond record
 presentation-this-is-a-derived-approximate-bond-cache-record-not-authoritative = This is a derived approximate bond-cache record, not authoritative chemistry.
 presentation-unavailable-because-the-mass-inventory-is-incomplete = unavailable because the mass inventory is incomplete
 presentation-unavailable-derived-connectivity-is-approximate-and-mode-dependent = unavailable — derived connectivity is approximate and mode-dependent
@@ -316,7 +315,7 @@ inspector-species-outside-table = Z={ $z }, N={ $neutron-count }, A={ $mass-numb
 inspector-atom-title-with-element = Atom { $atom-id } — { $element-name } ({ $element-symbol })
 inspector-atom-title-element-unavailable = Atom { $atom-id } — element data unavailable
 inspector-label-derived-connectivity = derived connectivity
-inspector-note-connectivity-invalidatable = connectivity is an invalidatable analysis cache, not authoritative chemistry
+inspector-note-connectivity-invalidatable = connectivity is a cache that may become stale
 inspector-note-connectivity-not-current-withheld = stale, generation-mismatched, mode-mismatched, or threshold-mismatched cache details are withheld rather than presented as current analysis
 inspector-section-scene-overview = Scene overview
 inspector-row-atom-count = atom count
@@ -375,7 +374,7 @@ inspector-note-connectivity-cache-not-current = the connectivity cache is not cu
 inspector-note-cache-identities-withheld = stale or mismatched cache identities are not presented as current analysis
 inspector-row-connectivity-cache-metadata = connectivity cache metadata
 inspector-value-no-current-derived-connectivity = no current derived connectivity for the active mode/settings
-inspector-note-no-current-connectivity-authority = hidden bonds are not necessarily absent, and absent cache rows are not evidence of absent bonding
+inspector-note-no-current-connectivity-authority = current connectivity is unavailable
 inspector-section-backend-dependent-unavailable = Backend-dependent unavailable values
 inspector-row-calculated-atomic-population = calculated atomic population/partial charge
 inspector-value-unavailable = unavailable
@@ -450,11 +449,11 @@ menu-undo-latest-supported-edit = Undo latest supported edit ({ $count } availab
 menu-redo-latest-undone-edit = Redo latest undone edit ({ $count } available)
 
 # Context-menu intervention wording.
-menu-manual-intervention-not-a-prediction = Manual bond formation or cleavage is an approximate user-imposed intervention, not a predicted reaction and not an instruction the electronic wavefunction must obey.
+menu-manual-intervention-not-a-prediction = Manual bond changes move atoms and reanalyze connectivity.
 menu-whole-connection-cleavage-explanation = Cleavage applies to the whole connection, including every bond pair if the connection represents a multiple bond. Homolysis means one electron of each pair is initially assigned to each fragment; heterolysis means every pair is initially assigned to the selected recipient. These assignments are initial intent only: charge may redistribute and the connection may immediately reform or fail to form.
 menu-form-bond-with-focused-atom-unavailable = Form bond with focused atom — unavailable ({ $focused-atom })
 menu-form-bond-with-invalid-focused-atom = Form bond with focused { $focused } — unavailable
-menu-form-bond-explanation = { $manual-intervention } Formation would only place nuclei at the sum of sourced covalent radii along the current axis; it would not predict whether a bond forms. Disabled reason: { $reason }.
+menu-form-bond-explanation = { $manual-intervention } Formation would only place nuclei at the sum of sourced covalent radii along the current axis; Disabled reason: { $reason }.
 menu-invalid-target-bond-explanation = { $manual-intervention } The target bond ID is not a valid nonzero domain bond ID.
 menu-cleavage-disabled-explanation = { $manual-intervention } Disabled reason: { $reason }.
 menu-cleave-homolytically-unavailable-label = Cleave whole connection homolytically — unavailable ({ $first } + { $second })
@@ -497,10 +496,10 @@ periodic-table-natural-default-shortcut-caveat = The natural default is the most
 periodic-table-selected-isotope-notation = Selected isotope notation: { $symbol }-{ $mass-number } (Z={ $atomic-number }, N={ $neutron-count }, neutral atomic mass { $mass } u). Presence in AME2020 does not imply stability or backend support.
 periodic-table-input-ion-bookkeeping-charge = Input-ion bookkeeping charge Z − E = { $charge } e. This exact input bookkeeping is not a calculated partial atomic charge.
 periodic-table-bohr-preview-heading = Schematic educational Bohr-shell atom preview
-periodic-table-bohr-preview-caveat = Educational schematic only: the flat circular guides and simple sequential shell filling are not physically accurate quantum orbital shapes or calculated electronic structure. They do not represent lone pairs, hybridization, correct angular orbital shapes, or backend validation.
+periodic-table-bohr-preview-caveat = Illustrative shell diagram.
 periodic-table-bohr-preview-shell-model = Shell occupancy uses the simplified educational capacity 2n² per shell, filled sequentially from n=1. This is not a tabulated or calculated quantum electron configuration, especially for heavy atoms.
-periodic-table-bohr-preview-source-detailed = Values reflect the current detailed-form isotope inputs and atom input electron count. They are input bookkeeping only, not backend-validated electronic structure.
-periodic-table-bohr-preview-source-quick = Values reflect the quick-add representative natural-default isotope and neutral input E = Z. They are input bookkeeping only, not backend-validated electronic structure.
+periodic-table-bohr-preview-source-detailed = Uses the configured isotope and electron count.
+periodic-table-bohr-preview-source-quick = Uses the representative isotope and neutral electron count.
 periodic-table-bohr-preview-source-hover = Hover values use the representative natural-default isotope and neutral input E = Z because no detailed isotope or electron input is selected here.
 periodic-table-bohr-preview-particle-labels = Protons Z={ $proton-count }; electrons E={ $electron-count }; input charge Z−E={ $charge } e.
 periodic-table-bohr-preview-mass-label = Mass number A={ $mass-number } is the integer nucleon count; tabulated neutral atomic mass is { $neutral-atomic-mass } u. These are distinct quantities: A is not a mass in u.
@@ -550,7 +549,7 @@ presentation-geometry-error-calculation-not-finite = geometry calculation became
 placement-overlap-error-nonfinite-candidate-center = candidate placement center is not finite
 placement-overlap-error-candidate-radius-unavailable = candidate atom display radius cannot be evaluated: { $error }
 placement-overlap-error-existing-geometry-unavailable = display-sphere overlap cannot be checked for { $atom-id }: { $error }
-placement-overlap-display-sphere-rule = Atom placement uses the same illustrative display spheres as viewport rendering and picking. A requested center must be strictly farther from every existing center than the sum of the two display radii; exact tangency is rejected. These radii are presentation geometry, not scientific collision or atomic radii.
+placement-overlap-display-sphere-rule = Atoms cannot overlap their display spheres; exact tangency is also rejected.
 placement-overlap-touching-sphere = the requested placement touches or overlaps { $atom }: center separation is { $separation } viewport units, while the display-sphere rule requires more than { $radius-sum } (candidate radius { $candidate-radius }, existing radius { $existing-radius })
 placement-overlap-failure-message = Atom was not added: { $error }. { $rule } No atom was added or moved.
 

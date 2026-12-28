@@ -1886,7 +1886,7 @@ mod tests {
     fn bohr_caveat_preserves_exact_default_english_wording() {
         assert_eq!(
             crate::i18n::tr("periodic-table-bohr-preview-caveat"),
-            "Educational schematic only: the flat circular guides and simple sequential shell filling are not physically accurate quantum orbital shapes or calculated electronic structure. They do not represent lone pairs, hybridization, correct angular orbital shapes, or backend validation."
+            "Illustrative shell diagram."
         );
     }
 

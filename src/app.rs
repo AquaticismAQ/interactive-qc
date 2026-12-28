@@ -782,6 +782,9 @@ struct ShellUiState {
     periodic_table_open: bool,
     inspector_open: bool,
     guidance_dismissed: bool,
+    startup_notice_dismissed: bool,
+    startup_notice_open: bool,
+    startup_notice_remember: bool,
     show_bonds: bool,
     color_bonds: bool,
     show_bond_orders: bool,
@@ -891,6 +894,9 @@ impl Default for ShellUiState {
             periodic_table_open: true,
             inspector_open: true,
             guidance_dismissed: false,
+            startup_notice_dismissed: false,
+            startup_notice_open: true,
+            startup_notice_remember: false,
             show_bonds: true,
             color_bonds: false,
             show_bond_orders: false,
@@ -2082,6 +2088,7 @@ fn preferences_from_shell(state: &ShellUiState) -> AppPreferencesDto {
         periodic_table_panel_open: state.periodic_table_open,
         inspector_panel_open: state.inspector_open,
         guidance_dismissed: state.guidance_dismissed,
+        startup_notice_dismissed: state.startup_notice_dismissed,
         quantum_backend: state.pending_backend.as_str().to_owned(),
         xtb_electronic_temperature_override_kelvin: state
             .pending_xtb_electronic_temperature_override_kelvin,
@@ -2100,6 +2107,9 @@ fn apply_preferences_to_shell(preferences: &AppPreferencesDto, state: &mut Shell
     state.periodic_table_open = preferences.periodic_table_panel_open;
     state.inspector_open = preferences.inspector_panel_open;
     state.guidance_dismissed = preferences.guidance_dismissed;
+    state.startup_notice_dismissed = preferences.startup_notice_dismissed;
+    state.startup_notice_open = !preferences.startup_notice_dismissed;
+    state.startup_notice_remember = preferences.startup_notice_dismissed;
     state.show_bonds = preferences.display.show_bonds;
     state.color_bonds = preferences.display.color_bonds;
     state.show_bond_orders = preferences.display.show_bond_orders;
@@ -8477,25 +8487,6 @@ fn show_calculation_and_backlog_status(
             ui.label(&calculation_text);
         }
 
-        if calculation_is_held
-            && let Some(details) = held_failure_parts
-                .as_ref()
-                .and_then(|parts| parts.technical_details())
-        {
-            ui.menu_button(tr("app-calculation-backlog-technical-backend-diagnostics"), |ui| {
-                ui.set_max_width(560.0);
-                wrapped_label(
-                    ui,
-                    tr("app-calculation-backlog-adapter-captured-technical-output-preserved-verbatim-below-diagnostic"),
-                );
-                ui.separator();
-                egui::ScrollArea::vertical()
-                    .max_height(260.0)
-                    .show(ui, |ui| {
-                        wrapped_label(ui, details);
-                    });
-            });
-        }
 
         if let CalculationStatus::Pending { token, step } = calculation_status.clone()
             && ui
@@ -8549,10 +8540,7 @@ fn show_calculation_and_backlog_status(
                     .and_then(|parts| parts.technical_details())
                     .is_some()
             {
-                wrapped_label(
-                    ui,
-                    tr("app-calculation-backlog-adapter-captured-process-output-details-intentionally-inlined-here"),
-                );
+                ui.label(tr("app-solver-details-below"));
             }
             ui.separator();
             ui.label(tr_args("app-calculation-backlog-accepted-ordered-queue-maximum-step-equivalents", &crate::i18n_args!("value" => (control_bar_model.uncommitted_step_count).to_string(), "value-2" => (control_bar_model.backlog_capacity).to_string())));
@@ -8586,6 +8574,23 @@ fn show_calculation_and_backlog_status(
         });
     });
 
+    if let Some(details) = held_failure_parts
+        .as_ref()
+        .and_then(|parts| parts.technical_details())
+    {
+        egui::CollapsingHeader::new(tr("app-solver-show-more"))
+            .id_salt("solver_error_details")
+            .show(ui, |ui| {
+                egui::Frame::group(ui.style()).show(ui, |ui| {
+                    egui::ScrollArea::both().max_height(260.0).show(ui, |ui| {
+                        ui.add(
+                            egui::Label::new(egui::RichText::new(details).monospace())
+                                .wrap_mode(egui::TextWrapMode::Extend),
+                        );
+                    });
+                });
+            });
+    }
     if calculation_is_held {
         show_live_notice(ui, &held_failure_recovery_guidance());
     }
@@ -10326,7 +10331,22 @@ fn shell_ui(
         &placement_ghost,
     );
 
-    if !state.guidance_dismissed {
+    if state.startup_notice_open {
+        egui::Modal::new(egui::Id::new("startup_notice")).show(ctx, |ui| {
+            ui.heading(tr("app-startup-notice-title"));
+            ui.label(tr("app-startup-notice-body"));
+            ui.checkbox(
+                &mut state.startup_notice_remember,
+                tr("app-startup-notice-remember"),
+            );
+            if ui.button(tr("app-startup-notice-continue")).clicked() {
+                state.startup_notice_dismissed = state.startup_notice_remember;
+                state.startup_notice_open = false;
+            }
+        });
+    }
+
+    if !state.guidance_dismissed && !state.startup_notice_open {
         egui::Window::new(tr("app-getting-started-title"))
             .collapsible(true)
             .resizable(true)
@@ -10378,6 +10398,24 @@ mod tests {
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
     use std::thread;
     use std::time::Duration;
+
+    #[test]
+    fn startup_notice_preference_controls_next_launch() {
+        let mut shell = ShellUiState::default();
+        assert!(shell.startup_notice_open);
+        assert!(!shell.startup_notice_remember);
+
+        shell.startup_notice_dismissed = true;
+        let saved = preferences_from_shell(&shell);
+        let mut next_launch = ShellUiState::default();
+        apply_preferences_to_shell(&saved, &mut next_launch);
+        assert!(!next_launch.startup_notice_open);
+
+        let mut show_again = saved;
+        show_again.startup_notice_dismissed = false;
+        apply_preferences_to_shell(&show_again, &mut next_launch);
+        assert!(next_launch.startup_notice_open);
+    }
 
     fn distance_test_session() -> SessionState {
         SessionState::with_settings(
@@ -10967,9 +11005,8 @@ mod tests {
     fn no_known_element_exclusion_text_is_explicitly_not_support_or_validation() {
         let text = backend_element_contract_text(BackendKind::Pyscf, 6);
 
-        assert!(text.contains("PySCF B3LYP/def2-SVP static input exclusions: none known"));
-        assert!(text.contains("not support, validation, installation availability"));
-        assert!(text.contains("positive backend support remains unknown and unevaluated"));
+        assert!(text.contains("No known static input exclusions for PySCF B3LYP/def2-SVP"));
+        assert!(text.contains("support has not been evaluated"));
     }
 
     #[test]
@@ -10978,7 +11015,9 @@ mod tests {
             active_and_pending_backend_element_text(BackendKind::Xtb, BackendKind::Pyscf, 87);
 
         assert!(text.contains("Active process backend — xTB GFN2-xTB static input exclusion"));
-        assert!(text.contains("Pending restart preference — PySCF B3LYP/def2-SVP"));
+        assert!(text.contains(
+            "Pending restart preference — No known static input exclusions for PySCF B3LYP/def2-SVP"
+        ));
         assert!(text.contains("does not change calculations in this process"));
         assert!(text.contains("applies only after restart"));
     }
@@ -13728,8 +13767,7 @@ mod tests {
         ));
         assert!(
             shell.analysis_notice.as_deref().is_some_and(|notice| {
-                notice.contains("manual formation geometry")
-                    && notice.contains("not proof that the requested bond exists")
+                notice.contains("manual formation geometry") && notice.contains("1 formed")
             }),
             "success notice must be honest, got {:?}",
             shell.analysis_notice
@@ -14737,8 +14775,7 @@ mod tests {
         assert!(text.contains("fake-method/test-basis"));
         assert!(text.contains("fake method implementation"));
         assert!(text.contains("fake-python"));
-        assert!(text.contains("not scientific validation"));
-        assert!(text.contains("not a cross-platform validation claim"));
+        assert!(text.contains("startup probe"));
 
         let unavailable = ActiveBackendResource {
             selected_kind: BackendKind::Xtb,
@@ -15255,7 +15292,7 @@ mod tests {
             shell
                 .control_notice
                 .as_deref()
-                .is_some_and(|notice| notice.contains("execution/provenance evidence only"))
+                .is_some_and(|notice| notice.contains("startup probe succeeded"))
         );
         assert!(
             backend_status_lines(&backend)

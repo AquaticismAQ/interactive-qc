@@ -64,7 +64,7 @@ verlet-error-start-spawn-failed = could not spawn velocity-Verlet worker thread:
 verlet-diagnostic-initial-single-point = initial single point diagnostic: { $diagnostic }
 verlet-diagnostic-end-single-point = end single point diagnostic: { $diagnostic }
 verlet-diagnostic-missing-end-bond-order-evidence = end-position single point did not return bond-order evidence; connectivity cannot be refreshed and any existing connectivity remains stale
-verlet-diagnostic-langevin-splitting = Langevin thermostat was applied as an exact O(dt/2)-VV(dt)-O(dt/2) splitting with target temperature { $target-temperature } { $temperature-unit } and friction { $friction } { $friction-unit } using the validated token-bound pre-sampled noise batch; this is an integration-method note, not evidence of thermodynamic equilibrium
+verlet-diagnostic-langevin-splitting = Langevin thermostat was applied as an exact O(dt/2)-VV(dt)-O(dt/2) splitting with target temperature { $target-temperature } { $temperature-unit } and friction { $friction } { $friction-unit } using the validated token-bound pre-sampled noise batch
 
 # Token-bound Langevin plan validation failures. Tokens, thermostat-input
 # records, noise phases and numeric payloads are exact diagnostic data.

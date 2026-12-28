@@ -1,0 +1,24 @@
+$ErrorActionPreference = 'Stop'
+$project = Split-Path -Parent $PSScriptRoot
+$destination = Join-Path $project 'dist\windows-x86_64'
+if (Test-Path -LiteralPath $destination) {
+    throw "The output directory already exists: $destination. Choose a clean destination before packaging."
+}
+if (-not $env:TBLITE_DIR) {
+    throw 'Set TBLITE_DIR to an absolute tblite 0.8.x development installation before building.'
+}
+
+Push-Location $project
+try {
+    cargo build --release --bin chemproj --target-dir (Join-Path $project 'target')
+    if ($LASTEXITCODE -ne 0) { throw 'Application build failed.' }
+    cargo build --release --manifest-path launcher/Cargo.toml --target-dir (Join-Path $PSScriptRoot 'target')
+    if ($LASTEXITCODE -ne 0) { throw 'Launcher build failed.' }
+    New-Item -ItemType Directory -Path $destination -Force | Out-Null
+    Copy-Item -LiteralPath 'target\release\chemproj.exe' -Destination $destination
+    Copy-Item -LiteralPath 'launcher\target\release\interactive-qc-launcher.exe' -Destination (Join-Path $destination 'InteractiveQC.exe')
+    Copy-Item -LiteralPath 'LICENSE' -Destination $destination
+    Write-Host "Package created at $destination. Start InteractiveQC.exe."
+} finally {
+    Pop-Location
+}

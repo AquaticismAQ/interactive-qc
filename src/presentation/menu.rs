@@ -772,10 +772,6 @@ pub fn build_context_menu_model(
     {
         warnings.push(warning);
     }
-    warnings.push(tr(
-        "presentation-derived-displayed-bonds-do-not-establish-predictive-chemistry-they-are",
-    ));
-    warnings.push(manual_intervention_not_a_prediction());
 
     let mut items = Vec::new();
     if let Some(row) = focus_row(scene, target, current_focus) {
@@ -1094,8 +1090,11 @@ mod tests {
             formation.represented_intervention,
             Some(ManualBondIntervention::FormBond { first, second })
         );
-        assert!(formation.explanation.contains("approximate user-imposed"));
-        assert!(formation.explanation.contains("not a predicted reaction"));
+        assert!(
+            formation
+                .explanation
+                .contains("Manual bond changes move atoms")
+        );
         assert!(
             formation
                 .explanation
@@ -1302,12 +1301,6 @@ mod tests {
             ),
         );
         assert!(connectivity_warnings(&model).is_empty());
-        assert!(
-            model
-                .warnings
-                .iter()
-                .any(|warning| warning.contains("approximate analysis output"))
-        );
     }
 
     #[test]

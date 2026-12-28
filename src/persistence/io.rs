@@ -145,7 +145,7 @@ use crate::persistence::fingerprint::{
 use crate::persistence::preferences::{
     AppPreferencesDto, DEFAULT_QUANTUM_BACKEND, DisplayPreferencesDto, PREFERENCES_FORMAT_TAG,
     PREFERENCES_SCHEMA_VERSION, PREFERENCES_SCHEMA_VERSION_V1, PREFERENCES_SCHEMA_VERSION_V2,
-    PREFERENCES_SCHEMA_VERSION_V3, xtb_temperature_from_json_value,
+    PREFERENCES_SCHEMA_VERSION_V3, PREFERENCES_SCHEMA_VERSION_V4, xtb_temperature_from_json_value,
 };
 use crate::persistence::scene::{
     AtomDto, BondAnalysisCacheDto, ElectronicStateDto, MethodInfoDto, RandomStateDto,
@@ -528,6 +528,7 @@ impl LegacyPreferencesDtoV1 {
             periodic_table_panel_open: self.periodic_table_panel_open,
             inspector_panel_open: self.inspector_panel_open,
             guidance_dismissed: self.guidance_dismissed,
+            startup_notice_dismissed: false,
             quantum_backend: DEFAULT_QUANTUM_BACKEND.to_owned(),
             xtb_electronic_temperature_override_kelvin: None,
             display: self.display.migrated_to_current(),
@@ -566,6 +567,7 @@ impl LegacyPreferencesDtoV2 {
             periodic_table_panel_open: self.periodic_table_panel_open,
             inspector_panel_open: self.inspector_panel_open,
             guidance_dismissed: self.guidance_dismissed,
+            startup_notice_dismissed: false,
             quantum_backend: self.quantum_backend,
             xtb_electronic_temperature_override_kelvin: None,
             display: self.display.migrated_to_current(),
@@ -644,6 +646,7 @@ impl LegacyPreferencesDtoV3 {
             periodic_table_panel_open: self.periodic_table_panel_open,
             inspector_panel_open: self.inspector_panel_open,
             guidance_dismissed: self.guidance_dismissed,
+            startup_notice_dismissed: false,
             quantum_backend: self.quantum_backend,
             xtb_electronic_temperature_override_kelvin: self
                 .xtb_electronic_temperature_override_kelvin,
@@ -652,13 +655,47 @@ impl LegacyPreferencesDtoV3 {
     }
 }
 
+/// Strict version-4 shape, before the startup notice preference existed.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LegacyPreferencesDtoV4 {
+    format: String,
+    schema_version: i64,
+    periodic_table_panel_open: bool,
+    inspector_panel_open: bool,
+    guidance_dismissed: bool,
+    quantum_backend: String,
+    xtb_electronic_temperature_override_kelvin: serde_json::Value,
+    display: DisplayPreferencesDto,
+}
+
+impl LegacyPreferencesDtoV4 {
+    fn migrated_to_current(self) -> Result<AppPreferencesDto, serde_json::Error> {
+        debug_assert_eq!(self.schema_version, PREFERENCES_SCHEMA_VERSION_V4);
+        let temperature =
+            xtb_temperature_from_json_value(self.xtb_electronic_temperature_override_kelvin)
+                .map_err(<serde_json::Error as serde::de::Error>::custom)?;
+        Ok(AppPreferencesDto {
+            format: self.format,
+            schema_version: PREFERENCES_SCHEMA_VERSION,
+            periodic_table_panel_open: self.periodic_table_panel_open,
+            inspector_panel_open: self.inspector_panel_open,
+            guidance_dismissed: self.guidance_dismissed,
+            startup_notice_dismissed: false,
+            quantum_backend: self.quantum_backend,
+            xtb_electronic_temperature_override_kelvin: temperature,
+            display: self.display,
+        })
+    }
+}
+
 /// Parse and validate application preferences from JSON text.
 ///
 /// Version negotiation is honest in both directions:
 ///
-/// - schema version 4 (the only version this build writes) is deserialized
+/// - schema version 5 (the only version this build writes) is deserialized
 ///   and validated directly;
-/// - schema versions 1, 2 and 3 are deserialized against their exact legacy
+/// - schema versions 1, 2, 3 and 4 are deserialized against their exact legacy
 ///   shapes and migrated to the current version; corrupt legacy JSON fails
 ///   precisely as malformed rather than being silently reinterpreted;
 /// - any other version is [`FormatError::UnsupportedVersion`], decided before
@@ -669,6 +706,14 @@ pub fn parse_preferences(json: &str) -> Result<AppPreferencesDto, FormatError> {
     if found == PREFERENCES_SCHEMA_VERSION {
         let document: AppPreferencesDto =
             serde_json::from_str(json).map_err(FormatError::MalformedJson)?;
+        validate_preferences(&document).map_err(FormatError::Validation)?;
+        Ok(document)
+    } else if found == PREFERENCES_SCHEMA_VERSION_V4 {
+        let legacy: LegacyPreferencesDtoV4 =
+            serde_json::from_str(json).map_err(FormatError::MalformedJson)?;
+        let document = legacy
+            .migrated_to_current()
+            .map_err(FormatError::MalformedJson)?;
         validate_preferences(&document).map_err(FormatError::Validation)?;
         Ok(document)
     } else if found == PREFERENCES_SCHEMA_VERSION_V3 {
@@ -692,7 +737,7 @@ pub fn parse_preferences(json: &str) -> Result<AppPreferencesDto, FormatError> {
     } else {
         Err(FormatError::UnsupportedVersion {
             found,
-            supported: "schema version 1, 2, 3 or 4",
+            supported: "schema version 1, 2, 3, 4 or 5",
         })
     }
 }

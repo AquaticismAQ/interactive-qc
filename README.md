@@ -4,6 +4,20 @@ Interactive QC is an experimental Rust desktop application for exploring molecul
 
 **The calculations and simulation behavior have not been scientifically validated.** Do not rely on results for predictive or safety-critical use.
 
+## Windows launcher
+
+In a Windows x86-64 package, run **InteractiveQC.exe**. It checks the required tblite library and offers to install it, then checks PySCF and xTB and offers to install either. You can skip the optional backends and install them on a later launch. Setup requires internet access and installs managed files under `%LOCALAPPDATA%\InteractiveQC\backends`. The launcher verifies pinned native archive checksums before extraction; PySCF is installed with pip in an isolated environment. If Python is missing, it can offer a per-user Python 3.12 installation through Windows Package Manager (winget).
+
+Keep `chemproj.exe` alongside the launcher. The launcher sets runtime paths and starts that application. Nonempty `TBLITE_DIR`, `CHEMPROJ_PYSCF_PYTHON`, and `CHEMPROJ_XTB_EXE` environment variables remain authoritative; fix or unset an incorrect override before launching. The launcher is Windows x86-64 only. It runs its bundled PowerShell setup from a uniquely named script in the temporary directory. Backend availability checks do not establish scientific accuracy.
+
+To build a release package from source on Windows, first install the Rust/MSVC toolchain and the tblite development files described below, set `TBLITE_DIR`, then run:
+
+```powershell
+.\launcher\package-windows.ps1
+```
+
+The package appears in `dist\windows-x86_64`; the script leaves an existing package directory untouched. Building still requires tblite even though the launcher itself is independent of it.
+
 ## Prerequisites
 
 - A Rust toolchain supporting edition 2024, Cargo, and a platform toolchain capable of building Bevy desktop applications. On Windows, use the MSVC Rust target and the matching Visual C++ build tools. A graphical desktop and working graphics drivers are needed to run the application.

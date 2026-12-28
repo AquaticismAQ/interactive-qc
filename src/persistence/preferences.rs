@@ -20,9 +20,12 @@ pub const PREFERENCES_FORMAT_TAG: &str = "chemproj-preferences";
 /// The preferences schema version this build writes. Version 2 added the
 /// `quantum_backend` field, version 3 added the explicit xTB electronic
 /// temperature override, and version 4 adds the `show_bond_orders` display
-/// toggle. Versions 1, 2 and 3 are still read and migrated on load
+/// toggle. Version 5 adds the startup notice preference. Versions 1 through 4
+/// are still read and migrated on load
 /// (see [`crate::persistence::io`]).
-pub const PREFERENCES_SCHEMA_VERSION: i64 = 4;
+pub const PREFERENCES_SCHEMA_VERSION: i64 = 5;
+
+pub(crate) const PREFERENCES_SCHEMA_VERSION_V4: i64 = 4;
 
 /// The original preferences schema version. Version 1 predates backend
 /// selection entirely and is accepted on load only so it can be migrated
@@ -122,6 +125,8 @@ pub struct AppPreferencesDto {
     pub inspector_panel_open: bool,
     /// Whether the dismissible empty-scene guidance has been dismissed.
     pub guidance_dismissed: bool,
+    /// Whether the startup notice is hidden on subsequent launches.
+    pub startup_notice_dismissed: bool,
     /// The quantum chemistry backend the user has selected, as a canonical
     /// lowercase identifier — one of [`VALID_QUANTUM_BACKENDS`]. This is a
     /// stored *preference* only: per the design decision, switching backends
@@ -181,6 +186,7 @@ impl<'de> Deserialize<'de> for AppPreferencesDto {
             periodic_table_panel_open: bool,
             inspector_panel_open: bool,
             guidance_dismissed: bool,
+            startup_notice_dismissed: bool,
             quantum_backend: String,
             xtb_electronic_temperature_override_kelvin: serde_json::Value,
             display: DisplayPreferencesDto,
@@ -196,6 +202,7 @@ impl<'de> Deserialize<'de> for AppPreferencesDto {
             periodic_table_panel_open: raw.periodic_table_panel_open,
             inspector_panel_open: raw.inspector_panel_open,
             guidance_dismissed: raw.guidance_dismissed,
+            startup_notice_dismissed: raw.startup_notice_dismissed,
             quantum_backend: raw.quantum_backend,
             xtb_electronic_temperature_override_kelvin: xtb_temperature,
             display: raw.display,
@@ -212,6 +219,7 @@ impl AppPreferencesDto {
             periodic_table_panel_open: true,
             inspector_panel_open: true,
             guidance_dismissed: false,
+            startup_notice_dismissed: false,
             quantum_backend: DEFAULT_QUANTUM_BACKEND.to_owned(),
             xtb_electronic_temperature_override_kelvin: None,
             display: DisplayPreferencesDto::default(),

@@ -227,6 +227,39 @@ fn prefs_json_value(prefs: &AppPreferencesDto) -> serde_json::Value {
     serde_json::to_value(prefs).expect("preferences DTOs are plain data")
 }
 
+#[test]
+fn startup_notice_preference_round_trips_and_v4_migrates() {
+    let mut prefs = AppPreferencesDto::new_defaults();
+    assert!(!prefs.startup_notice_dismissed);
+    prefs.startup_notice_dismissed = true;
+    let saved = serialize_preferences(&prefs).unwrap();
+    assert!(parse_preferences(&saved).unwrap().startup_notice_dismissed);
+
+    let mut v4 = prefs_json_value(&prefs);
+    v4["schema_version"] = serde_json::json!(4);
+    v4.as_object_mut()
+        .unwrap()
+        .remove("startup_notice_dismissed");
+    let v4_text = value_to_text(&v4);
+    let duplicated = v4_text.replace(
+        "\"guidance_dismissed\": false,",
+        "\"guidance_dismissed\": false, \"guidance_dismissed\": false,",
+    );
+    assert!(matches!(
+        parse_preferences(&duplicated),
+        Err(FormatError::MalformedJson(_))
+    ));
+    let migrated = parse_preferences(&v4_text).unwrap();
+    assert!(!migrated.startup_notice_dismissed);
+    assert_eq!(migrated.schema_version, PREFERENCES_SCHEMA_VERSION);
+
+    v4["startup_notice_dismissed"] = serde_json::json!(true);
+    assert!(matches!(
+        parse_preferences(&value_to_text(&v4)),
+        Err(FormatError::MalformedJson(_))
+    ));
+}
+
 fn mutate_prefs(prefs: &AppPreferencesDto, edit: impl FnOnce(&mut serde_json::Value)) -> String {
     let mut value = prefs_json_value(prefs);
     edit(&mut value);
@@ -238,6 +271,10 @@ fn mutate_prefs(prefs: &AppPreferencesDto, edit: impl FnOnce(&mut serde_json::Va
 /// display shape, which predates numeric bond-order labels entirely; a
 /// faithful legacy fixture must not carry the anachronistic key.
 fn strip_v4_display_toggle(value: &mut serde_json::Value) {
+    value
+        .as_object_mut()
+        .unwrap()
+        .remove("startup_notice_dismissed");
     if let Some(display) = value
         .get_mut("display")
         .and_then(serde_json::Value::as_object_mut)
@@ -4194,10 +4231,11 @@ fn preferences_write_bytes_are_canonical() {
     let expected = [
         "{",
         "  \"format\": \"chemproj-preferences\",",
-        "  \"schema_version\": 4,",
+        "  \"schema_version\": 5,",
         "  \"periodic_table_panel_open\": true,",
         "  \"inspector_panel_open\": true,",
         "  \"guidance_dismissed\": false,",
+        "  \"startup_notice_dismissed\": false,",
         "  \"quantum_backend\": \"pyscf\",",
         "  \"xtb_electronic_temperature_override_kelvin\": null,",
         "  \"display\": {",
@@ -4433,7 +4471,7 @@ fn v1_preferences_migrate_through_file_load_and_resave_as_current() {
     // the migration happens exactly once rather than on every load.
     save_preferences_file(&path, &loaded).expect("migrated preferences save");
     let disk_text = fs::read_to_string(&path).unwrap();
-    assert!(disk_text.contains("\"schema_version\": 4"));
+    assert!(disk_text.contains("\"schema_version\": 5"));
     assert!(disk_text.contains("\"quantum_backend\": \"pyscf\""));
     assert!(disk_text.contains("\"xtb_electronic_temperature_override_kelvin\": null"));
     assert!(disk_text.contains("\"show_bond_orders\": false"));
@@ -4591,7 +4629,7 @@ fn v3_preferences_migrate_through_file_load_and_resave_as_current() {
     // the migration happens exactly once rather than on every load.
     save_preferences_file(&path, &loaded).expect("migrated preferences save");
     let disk_text = fs::read_to_string(&path).unwrap();
-    assert!(disk_text.contains("\"schema_version\": 4"));
+    assert!(disk_text.contains("\"schema_version\": 5"));
     assert!(disk_text.contains("\"show_bond_orders\": false"));
     let reloaded = load_preferences_file(&path).expect("resaved v4 file loads");
     assert_eq!(reloaded, loaded);
@@ -4893,7 +4931,7 @@ fn unsupported_preferences_versions_are_rejected_before_full_parsing() {
     // Versions 1, 2 and 3 migrate and version 4 is current; everything else —
     // older, newer or nonsensical — is an explicit unsupported-version error.
     let prefs = AppPreferencesDto::new_defaults();
-    for bad_version in [0, 5, 99, -1] {
+    for bad_version in [0, 6, 99, -1] {
         let text = mutate_prefs(&prefs, |v| {
             v["schema_version"] = serde_json::json!(bad_version);
         });
@@ -4901,7 +4939,7 @@ fn unsupported_preferences_versions_are_rejected_before_full_parsing() {
         match err {
             FormatError::UnsupportedVersion { found, supported } => {
                 assert_eq!(found, bad_version);
-                assert_eq!(supported, "schema version 1, 2, 3 or 4");
+                assert_eq!(supported, "schema version 1, 2, 3, 4 or 5");
             }
             other => panic!("version {bad_version}: expected UnsupportedVersion, got {other:?}"),
         }
@@ -4911,12 +4949,12 @@ fn unsupported_preferences_versions_are_rejected_before_full_parsing() {
     // reports the version problem rather than a confusing structural one.
     let future = r#"{
         "format": "chemproj-preferences",
-        "schema_version": 5,
-        "panels": "a shape that does not exist in v4"
+        "schema_version": 6,
+        "panels": "a shape that does not exist in v5"
     }"#;
     let err = parse_preferences(future).unwrap_err();
     match err {
-        FormatError::UnsupportedVersion { found, .. } => assert_eq!(found, 5),
+        FormatError::UnsupportedVersion { found, .. } => assert_eq!(found, 6),
         other => panic!("expected UnsupportedVersion, got {other:?}"),
     }
 }

@@ -725,7 +725,7 @@ mod tests {
         );
         assert_eq!(
             report.summary(),
-            "Derived connectivity cache must not be presented as current approximate analysis because connectivity has never been analyzed. Derived connectivity is approximate analysis output, not authoritative chemistry; hidden or omitted derived connectivity is not evidence of absent bonding."
+            "Derived connectivity cache must not be presented as current approximate analysis because connectivity has never been analyzed."
         );
     }
 
@@ -751,7 +751,7 @@ mod tests {
         );
         assert_eq!(
             report.summary(),
-            "Derived connectivity cache must not be presented as current approximate analysis because the cached connectivity describes structure revision 4 but the authoritative structure revision is 7. Derived connectivity is approximate analysis output, not authoritative chemistry; hidden or omitted derived connectivity is not evidence of absent bonding."
+            "Derived connectivity cache must not be presented as current approximate analysis because the cached connectivity describes structure revision 4 but the authoritative structure revision is 7."
         );
     }
 
@@ -774,7 +774,7 @@ mod tests {
         );
         assert_eq!(
             report.summary(),
-            "Derived connectivity cache must not be presented as current approximate analysis because the cached calculation generation is 8 but the current calculation generation is 9. Derived connectivity is approximate analysis output, not authoritative chemistry; hidden or omitted derived connectivity is not evidence of absent bonding."
+            "Derived connectivity cache must not be presented as current approximate analysis because the cached calculation generation is 8 but the current calculation generation is 9."
         );
     }
 
@@ -797,7 +797,7 @@ mod tests {
         );
         assert_eq!(
             report.summary(),
-            "Derived connectivity cache must not be presented as current approximate analysis because the cached analysis mode is distance-threshold fallback rather than the active analysis mode quantum bond-order mode, so the cache configuration is not the active analysis configuration. Derived connectivity is approximate analysis output, not authoritative chemistry; hidden or omitted derived connectivity is not evidence of absent bonding."
+            "Derived connectivity cache must not be presented as current approximate analysis because the cached analysis mode is distance-threshold fallback rather than the active analysis mode quantum bond-order mode, so the cache configuration is not the active analysis configuration."
         );
     }
 
@@ -820,7 +820,7 @@ mod tests {
         );
         assert_eq!(
             report.summary(),
-            "Derived connectivity cache must not be presented as current approximate analysis because the cached hysteresis thresholds (quantum formation order 0.35, quantum removal order 0.2, distance formation ratio 1.1, distance removal ratio 1.4) are superseded bond-analysis thresholds that do not match the active hysteresis thresholds (quantum formation order 0.3, quantum removal order 0.25, distance formation ratio 1.2, distance removal ratio 1.3). Derived connectivity is approximate analysis output, not authoritative chemistry; hidden or omitted derived connectivity is not evidence of absent bonding."
+            "Derived connectivity cache must not be presented as current approximate analysis because the cached hysteresis thresholds (quantum formation order 0.35, quantum removal order 0.2, distance formation ratio 1.1, distance removal ratio 1.4) are superseded bond-analysis thresholds that do not match the active hysteresis thresholds (quantum formation order 0.3, quantum removal order 0.25, distance formation ratio 1.2, distance removal ratio 1.3)."
         );
     }
 
@@ -843,7 +843,7 @@ mod tests {
         );
         assert_eq!(
             report.summary(),
-            "Derived connectivity cache must not be presented as current approximate analysis because the cached hysteresis thresholds are missing, so exact equality with the active hysteresis thresholds (quantum formation order 0.3, quantum removal order 0.25, distance formation ratio 1.2, distance removal ratio 1.3) cannot be established. Derived connectivity is approximate analysis output, not authoritative chemistry; hidden or omitted derived connectivity is not evidence of absent bonding."
+            "Derived connectivity cache must not be presented as current approximate analysis because the cached hysteresis thresholds are missing, so exact equality with the active hysteresis thresholds (quantum formation order 0.3, quantum removal order 0.25, distance formation ratio 1.2, distance removal ratio 1.3) cannot be established."
         );
     }
 
@@ -890,7 +890,7 @@ mod tests {
         assert_eq!(ordering, vec![1, 2, 3, 4]);
         assert_eq!(
             report.summary(),
-            "Derived connectivity cache must not be presented as current approximate analysis because the cached connectivity describes structure revision 2 but the authoritative structure revision is 8; the cached calculation generation is 5 but the current calculation generation is 9; the cached analysis mode is distance-threshold fallback rather than the active analysis mode quantum bond-order mode, so the cache configuration is not the active analysis configuration; the cached hysteresis thresholds (quantum formation order 0.35, quantum removal order 0.2, distance formation ratio 1.1, distance removal ratio 1.4) are superseded bond-analysis thresholds that do not match the active hysteresis thresholds (quantum formation order 0.3, quantum removal order 0.25, distance formation ratio 1.2, distance removal ratio 1.3). Derived connectivity is approximate analysis output, not authoritative chemistry; hidden or omitted derived connectivity is not evidence of absent bonding."
+            "Derived connectivity cache must not be presented as current approximate analysis because the cached connectivity describes structure revision 2 but the authoritative structure revision is 8; the cached calculation generation is 5 but the current calculation generation is 9; the cached analysis mode is distance-threshold fallback rather than the active analysis mode quantum bond-order mode, so the cache configuration is not the active analysis configuration; the cached hysteresis thresholds (quantum formation order 0.35, quantum removal order 0.2, distance formation ratio 1.1, distance removal ratio 1.4) are superseded bond-analysis thresholds that do not match the active hysteresis thresholds (quantum formation order 0.3, quantum removal order 0.25, distance formation ratio 1.2, distance removal ratio 1.3)."
         );
     }
 
@@ -1154,7 +1154,6 @@ mod tests {
         assert!(notice.contains("1 object"), "{notice}");
         assert!(!notice.contains("objects"), "{notice}");
         assert!(notice.contains("endpoint atom 9 is absent"), "{notice}");
-        assert!(notice.contains("not evidence of absent"), "{notice}");
         assert!(!notice.contains("further skip"), "{notice}");
     }
 

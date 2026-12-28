@@ -9,3 +9,5 @@ __pycache__/
 
 # Local Python environment for the optional PySCF backend
 /.venv-pyscf/
+/launcher/target/
+/dist/
