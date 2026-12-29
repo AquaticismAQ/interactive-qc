@@ -1,14 +1,14 @@
-# Interactive QC
+# interactive-qc
 
-Interactive QC is an experimental Rust desktop application for exploring molecular scenes and quantum-chemistry calculations. It uses Bevy and egui for the interface and supports three distinct quantum backends: PySCF, the native xTB executable, and the in-process tblite library.
+interactive-qc is an experimental Rust desktop application for exploring molecular scenes and quantum-chemistry calculations. It uses Bevy and egui for the interface and supports three distinct quantum backends: PySCF, the native xTB executable, and the in-process tblite library.
 
 **The calculations and simulation behavior have not been scientifically validated.** Do not rely on results for predictive or safety-critical use.
 
 ## Windows launcher
 
-In a Windows x86-64 package, run **InteractiveQC.exe**. It checks the required tblite library and offers to install it, then checks PySCF and xTB and offers to install either. You can skip the optional backends and install them on a later launch. Setup requires internet access and installs managed files under `%LOCALAPPDATA%\InteractiveQC\backends`. The launcher verifies pinned native archive checksums before extraction; PySCF is installed with pip in an isolated environment. If Python is missing, it can offer a per-user Python 3.12 installation through Windows Package Manager (winget).
+In a Windows x86-64 package, run **interactive-qc-launcher.exe**. It checks the required tblite library and offers to install it, then checks PySCF and xTB and offers to install either. You can skip the optional backends and install them on a later launch. Setup requires internet access and installs managed files under `%LOCALAPPDATA%\interactive-qc\backends`. The launcher verifies pinned native archive checksums before extraction; PySCF is installed with pip in an isolated environment. If Python is missing, it can offer a per-user Python 3.12 installation through Windows Package Manager (winget).
 
-Keep `chemproj.exe` alongside the launcher. The launcher sets runtime paths and starts that application. Nonempty `TBLITE_DIR`, `CHEMPROJ_PYSCF_PYTHON`, and `CHEMPROJ_XTB_EXE` environment variables remain authoritative; fix or unset an incorrect override before launching. The launcher is Windows x86-64 only. It runs its bundled PowerShell setup from a uniquely named script in the temporary directory. Backend availability checks do not establish scientific accuracy.
+Keep `interactive-qc.exe` alongside the launcher. The launcher sets runtime paths and starts that application. Nonempty `TBLITE_DIR`, `INTERACTIVE_QC_PYSCF_PYTHON`, and `INTERACTIVE_QC_XTB_EXE` environment variables remain authoritative; fix or unset an incorrect override before launching. The launcher is Windows x86-64 only. It runs its bundled PowerShell setup from a uniquely named script in the temporary directory. Backend availability checks do not establish scientific accuracy.
 
 To build a release package from source on Windows, first install the Rust/MSVC toolchain and the tblite development files described below, set `TBLITE_DIR`, then run:
 
@@ -51,21 +51,21 @@ The adapter expects **PySCF 2.15.1** and launches an embedded worker with the co
 py -3 -m venv .venv-pyscf
 .\.venv-pyscf\Scripts\python.exe -m pip install --prefer-binary 'pyscf==2.15.1'
 .\.venv-pyscf\Scripts\python.exe -c 'import pyscf; print(pyscf.__version__)'
-$env:CHEMPROJ_PYSCF_PYTHON = (Resolve-Path .\.venv-pyscf\Scripts\python.exe).Path
+$env:INTERACTIVE_QC_PYSCF_PYTHON = (Resolve-Path .\.venv-pyscf\Scripts\python.exe).Path
 ```
 
-The version command should print `2.15.1`. On Unix-like systems, the corresponding interpreter is `.venv-pyscf/bin/python`; set `CHEMPROJ_PYSCF_PYTHON` to its absolute path. A nonempty override is authoritative, so correct or unset it if it points to the wrong interpreter. The bundled worker is used by default; `CHEMPROJ_PYSCF_WORKER` is an optional override for a compatible worker, not a required setup step.
+The version command should print `2.15.1`. On Unix-like systems, the corresponding interpreter is `.venv-pyscf/bin/python`; set `INTERACTIVE_QC_PYSCF_PYTHON` to its absolute path. A nonempty override is authoritative, so correct or unset it if it points to the wrong interpreter. The bundled worker is used by default; `INTERACTIVE_QC_PYSCF_WORKER` is an optional override for a compatible worker, not a required setup step.
 
 ## 3. Install native xTB (optional backend)
 
 Install the **native xTB 6.8.0 executable** and its runtime dependencies from the [xTB releases](https://github.com/grimme-lab/xtb/releases/tag/v6.8.0) or follow the [xTB installation documentation](https://xtb-docs.readthedocs.io/en/latest/setup.html). This adapter runs the executable; it is not the Python xTB package or the in-process tblite backend. Confirm the executable reports version 6.8.0, then point the application at it:
 
 ```powershell
-$env:CHEMPROJ_XTB_EXE = 'C:\path\to\xtb\bin\xtb.exe'
-& $env:CHEMPROJ_XTB_EXE --version
+$env:INTERACTIVE_QC_XTB_EXE = 'C:\path\to\xtb\bin\xtb.exe'
+& $env:INTERACTIVE_QC_XTB_EXE --version
 ```
 
-Alternatively, place `xtb`/`xtb.exe` on `PATH`. A nonempty `CHEMPROJ_XTB_EXE` takes precedence over PATH; correct or unset a stale override. The adapter checks the exact version during its availability probe.
+Alternatively, place `xtb`/`xtb.exe` on `PATH`. A nonempty `INTERACTIVE_QC_XTB_EXE` takes precedence over PATH; correct or unset a stale override. The adapter checks the exact version during its availability probe.
 
 ## Build and run
 
@@ -74,7 +74,7 @@ From the repository root, after configuring tblite and any desired subprocess ba
 ```powershell
 cargo check --all-targets
 cargo test --all-targets
-cargo run --bin chemproj
+cargo run --bin interactive-qc
 ```
 
 In the application's scene preferences, choose the quantum backend and restart the application to apply the choice. Selecting a backend does not install or validate it. Check the in-app backend status after restart. If a backend is unavailable, verify the paths, versions, native dependencies, and environment in the launching terminal; there is no automatic fallback to another backend. If the executable fails to load a tblite DLL on Windows, check that its `lib` directory and its dependent DLLs are on `PATH` in that terminal.

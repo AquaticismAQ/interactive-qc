@@ -873,17 +873,17 @@ impl Default for ViewportRect {
 }
 
 fn default_scene_path() -> String {
-    directories::ProjectDirs::from("dev", "chemproj", "chemproj")
-        .map(|dirs| dirs.data_dir().join("scene.chemproj.json"))
-        .unwrap_or_else(|| PathBuf::from("scene.chemproj.json"))
+    directories::ProjectDirs::from("dev", "interactive-qc", "interactive-qc")
+        .map(|dirs| dirs.data_dir().join("scene.interactive-qc.json"))
+        .unwrap_or_else(|| PathBuf::from("scene.interactive-qc.json"))
         .to_string_lossy()
         .into_owned()
 }
 
 fn default_preferences_path() -> String {
-    directories::ProjectDirs::from("dev", "chemproj", "chemproj")
-        .map(|dirs| dirs.config_dir().join("preferences.chemproj.json"))
-        .unwrap_or_else(|| PathBuf::from("preferences.chemproj.json"))
+    directories::ProjectDirs::from("dev", "interactive-qc", "interactive-qc")
+        .map(|dirs| dirs.config_dir().join("preferences.interactive-qc.json"))
+        .unwrap_or_else(|| PathBuf::from("preferences.interactive-qc.json"))
         .to_string_lossy()
         .into_owned()
 }
@@ -12218,7 +12218,7 @@ mod tests {
         // Exact schema-version-1 shape: the fields v1 could record, and no
         // `quantum_backend` key at all — backend selection did not exist yet.
         let v1_json = r#"{
-  "format": "chemproj-preferences",
+  "format": "interactive-qc-preferences",
   "schema_version": 1,
   "periodic_table_panel_open": false,
   "inspector_panel_open": false,
@@ -12276,7 +12276,7 @@ mod tests {
         let directory = tempfile::tempdir().expect("temporary directory");
         let path = directory.path().join("preferences.json");
         let invalid_json = r#"{
-  "format": "chemproj-preferences",
+  "format": "interactive-qc-preferences",
   "schema_version": 2,
   "periodic_table_panel_open": false,
   "inspector_panel_open": true,
@@ -13152,7 +13152,7 @@ mod tests {
         assert!(state.scene_dirty);
 
         let directory = tempfile::tempdir().expect("temporary scene directory");
-        let path = directory.path().join("solvated-scene.chemproj.json");
+        let path = directory.path().join("solvated-scene.interactive-qc.json");
         save_session(&path, &session).expect("solvated scene should save");
         let outcome = load_session_recovering_display_cache(&path)
             .expect("solvated scene should load through the normal recovering path");

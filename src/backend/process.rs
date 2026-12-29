@@ -436,7 +436,7 @@ pub fn run_process_with_limits(
     // in a shared system temporary directory; a correct run always removes
     // its own directory again on every path.
     let capture_dir = tempfile::Builder::new()
-        .prefix("chemproj-capture-")
+        .prefix("interactive-qc-capture-")
         .tempdir()
         .map_err(|error| {
             BackendError::Process(format!(
@@ -529,10 +529,10 @@ mod tests {
     use std::io::Write as _;
     use std::sync::Arc;
 
-    const MODE_ENV: &str = "CHEMPROJ_PROCESS_TEST_MODE";
-    const HEARTBEAT_ENV: &str = "CHEMPROJ_PROCESS_TEST_HEARTBEAT";
-    const BEGIN_MARKER: &[u8] = b"chemproj-child-begin-0486e53d";
-    const END_MARKER: &[u8] = b"chemproj-child-end-94872f4c";
+    const MODE_ENV: &str = "INTERACTIVE_QC_PROCESS_TEST_MODE";
+    const HEARTBEAT_ENV: &str = "INTERACTIVE_QC_PROCESS_TEST_HEARTBEAT";
+    const BEGIN_MARKER: &[u8] = b"interactive-qc-child-begin-0486e53d";
+    const END_MARKER: &[u8] = b"interactive-qc-child-end-94872f4c";
 
     /// Test-child entry point. Runs as an ordinary passing test when the mode
     /// variable is absent; otherwise performs the supervised behavior selected
@@ -1420,7 +1420,7 @@ mod tests {
                 entry
                     .file_name()
                     .to_string_lossy()
-                    .starts_with("chemproj-capture-")
+                    .starts_with("interactive-qc-capture-")
             })
             .collect();
         assert!(
@@ -1432,7 +1432,7 @@ mod tests {
     #[test]
     fn spawn_failure_is_a_process_error_not_a_hang() {
         let mut command = Command::new(
-            std::env::temp_dir().join("chemproj-definitely-missing-executable-9f2b1c"),
+            std::env::temp_dir().join("interactive-qc-definitely-missing-executable-9f2b1c"),
         );
         let cancel = AtomicBool::new(false);
         let started = Instant::now();

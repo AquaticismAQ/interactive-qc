@@ -10,15 +10,15 @@ if (-not $env:TBLITE_DIR) {
 
 Push-Location $project
 try {
-    cargo build --release --bin chemproj --target-dir (Join-Path $project 'target')
+    cargo build --release --bin interactive-qc --target-dir (Join-Path $project 'target')
     if ($LASTEXITCODE -ne 0) { throw 'Application build failed.' }
     cargo build --release --manifest-path launcher/Cargo.toml --target-dir (Join-Path $PSScriptRoot 'target')
     if ($LASTEXITCODE -ne 0) { throw 'Launcher build failed.' }
     New-Item -ItemType Directory -Path $destination -Force | Out-Null
-    Copy-Item -LiteralPath 'target\release\chemproj.exe' -Destination $destination
-    Copy-Item -LiteralPath 'launcher\target\release\interactive-qc-launcher.exe' -Destination (Join-Path $destination 'InteractiveQC.exe')
+    Copy-Item -LiteralPath 'target\release\interactive-qc.exe' -Destination $destination
+    Copy-Item -LiteralPath 'launcher\target\release\interactive-qc-launcher.exe' -Destination (Join-Path $destination 'interactive-qc-launcher.exe')
     Copy-Item -LiteralPath 'LICENSE' -Destination $destination
-    Write-Host "Package created at $destination. Start InteractiveQC.exe."
+    Write-Host "Package created at $destination. Start interactive-qc-launcher.exe."
 } finally {
     Pop-Location
 }

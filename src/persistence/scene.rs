@@ -36,7 +36,7 @@ use serde::de::{self, MapAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 
 /// Value of the top-level `format` field identifying a scene document.
-pub const SCENE_FORMAT_TAG: &str = "chemproj-scene";
+pub const SCENE_FORMAT_TAG: &str = "interactive-qc-scene";
 
 /// The scene schema version this build writes.
 ///

@@ -591,7 +591,7 @@ app-total-multiplicity-applied = Total multiplicity set to M = { $multiplicity }
 app-total-multiplicity-total-charge = Authoritative total charge: { $charge } e. Charge remains derived from nuclei and total electron count; it is not independently invented by this spin control.
 app-total-multiplicity-open-shell-xtb-caveat = Native GFN2-xTB uses restricted open-shell occupations without spin-polarization energy terms.
 
-app-startup-notice-title = About Interactive QC
+app-startup-notice-title = About interactive-qc
 app-startup-notice-body = This experimental software and its calculations have not been scientifically validated. Results, visualizations, and derived connectivity are approximate and must not be relied on for predictive or safety-critical use. Backend availability does not establish accuracy or support for a particular system.
 app-startup-notice-remember = Don’t show again
 app-startup-notice-continue = Continue

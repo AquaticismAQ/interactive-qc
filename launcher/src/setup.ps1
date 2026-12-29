@@ -37,11 +37,11 @@ function Test-Tblite([string] $Prefix) {
     $dll = Join-Path $Prefix 'lib\libtblite-0.dll'
     if (-not (Test-Path -LiteralPath $dll -PathType Leaf)) { return $false }
     try {
-        if (-not ('InteractiveQCTbliteProbe' -as [type])) {
+        if (-not ('InteractiveQcTbliteProbe' -as [type])) {
             Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
-public static class InteractiveQCTbliteProbe {
+public static class InteractiveQcTbliteProbe {
     [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
     private static extern IntPtr LoadLibraryEx(string path, IntPtr file, uint flags);
     [DllImport("kernel32.dll", CharSet=CharSet.Ansi, SetLastError=true)]
@@ -63,7 +63,7 @@ public static class InteractiveQCTbliteProbe {
 }
 '@
         }
-        return [InteractiveQCTbliteProbe]::Check((Resolve-Path -LiteralPath $dll).Path)
+        return [InteractiveQcTbliteProbe]::Check((Resolve-Path -LiteralPath $dll).Path)
     } catch { return $false }
 }
 function Test-PySCF([string] $Python) {
@@ -99,9 +99,9 @@ try {
         throw 'Automatic setup currently supports Windows x86-64 only.'
     }
     if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) { throw 'LOCALAPPDATA is not set.' }
-    $root = Join-Path $env:LOCALAPPDATA 'InteractiveQC\backends'
+    $root = Join-Path $env:LOCALAPPDATA 'interactive-qc\backends'
     New-Item -ItemType Directory -Force -Path $root | Out-Null
-    Write-Host 'Interactive QC: checking backends...'
+    Write-Host 'interactive-qc: checking backends...'
     $tblite = if ($env:TBLITE_DIR) { $env:TBLITE_DIR } else { Read-InstalledPath 'tblite' }
     if (-not (Test-Tblite $tblite)) {
         if ($env:TBLITE_DIR) { throw "TBLITE_DIR does not contain a loadable tblite 0.8.x library: $tblite" }
@@ -118,14 +118,14 @@ try {
     $env:PATH = (Join-Path $tblite 'lib') + ';' + $env:PATH
     Write-Host 'tblite: available'
 
-    $python = if ($env:CHEMPROJ_PYSCF_PYTHON) { $env:CHEMPROJ_PYSCF_PYTHON } else { Read-InstalledPath 'pyscf' }
-    if (-not $python -and -not $env:CHEMPROJ_PYSCF_PYTHON) {
+    $python = if ($env:INTERACTIVE_QC_PYSCF_PYTHON) { $env:INTERACTIVE_QC_PYSCF_PYTHON } else { Read-InstalledPath 'pyscf' }
+    if (-not $python -and -not $env:INTERACTIVE_QC_PYSCF_PYTHON) {
         $candidate = Find-Python
         if (Test-PySCF $candidate) { $python = $candidate }
     }
     if (-not (Test-PySCF $python)) {
-        if ($env:CHEMPROJ_PYSCF_PYTHON) {
-            Write-Warning 'CHEMPROJ_PYSCF_PYTHON does not run PySCF 2.15.1; the app will use that explicit override.'
+        if ($env:INTERACTIVE_QC_PYSCF_PYTHON) {
+            Write-Warning 'INTERACTIVE_QC_PYSCF_PYTHON does not run PySCF 2.15.1; the app will use that explicit override.'
         } elseif (Ask 'Install PySCF 2.15.1 in a private Python environment?') {
             $basePython = Find-Python
             if (-not $basePython) {
@@ -146,17 +146,17 @@ try {
             Remember 'pyscf' $python
         } else { $python = '' }
     }
-    if ($python -and -not $env:CHEMPROJ_PYSCF_PYTHON) { $env:CHEMPROJ_PYSCF_PYTHON = $python }
+    if ($python -and -not $env:INTERACTIVE_QC_PYSCF_PYTHON) { $env:INTERACTIVE_QC_PYSCF_PYTHON = $python }
     if (Test-PySCF $python) { Write-Host 'PySCF 2.15.1: available' } else { Write-Host 'PySCF: unavailable or skipped' }
 
-    $xtb = if ($env:CHEMPROJ_XTB_EXE) { $env:CHEMPROJ_XTB_EXE } else { Read-InstalledPath 'xtb' }
+    $xtb = if ($env:INTERACTIVE_QC_XTB_EXE) { $env:INTERACTIVE_QC_XTB_EXE } else { Read-InstalledPath 'xtb' }
     if (-not $xtb) {
         $existing = Get-Command xtb.exe -ErrorAction SilentlyContinue
         if ($existing) { $xtb = $existing.Source }
     }
     if (-not (Test-Xtb $xtb)) {
-        if ($env:CHEMPROJ_XTB_EXE) {
-            Write-Warning 'CHEMPROJ_XTB_EXE does not run xTB 6.8.0; the app will use that explicit override.'
+        if ($env:INTERACTIVE_QC_XTB_EXE) {
+            Write-Warning 'INTERACTIVE_QC_XTB_EXE does not run xTB 6.8.0; the app will use that explicit override.'
         } elseif (Ask 'Install native xTB 6.8.0?') {
             $dir = New-InstallDir 'xtb-6.8.0'
             $archive = Join-Path $dir 'xtb.zip'
@@ -168,9 +168,9 @@ try {
             Remember 'xtb' $xtb
         } else { $xtb = '' }
     }
-    if ($xtb -and -not $env:CHEMPROJ_XTB_EXE) { $env:CHEMPROJ_XTB_EXE = $xtb }
+    if ($xtb -and -not $env:INTERACTIVE_QC_XTB_EXE) { $env:INTERACTIVE_QC_XTB_EXE = $xtb }
     if (Test-Xtb $xtb) { Write-Host 'xTB 6.8.0: available' } else { Write-Host 'xTB: unavailable or skipped' }
-    Write-Host 'Starting Interactive QC...'
+    Write-Host 'Starting interactive-qc...'
     Start-Process -FilePath $env:INTERACTIVE_QC_APP_EXE -WorkingDirectory (Split-Path -Parent $env:INTERACTIVE_QC_APP_EXE)
 } catch {
     Write-Host "Setup failed: $($_.Exception.Message)" -ForegroundColor Red

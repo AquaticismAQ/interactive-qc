@@ -53,10 +53,10 @@ use crate::backend::{
 /// it with `-I`, so a virtual-environment interpreter is the supported way to
 /// use an isolated package installation; `PYTHONPATH` is deliberately ignored
 /// by Python in that mode.
-pub const PYSCF_PYTHON_ENV: &str = "CHEMPROJ_PYSCF_PYTHON";
+pub const PYSCF_PYTHON_ENV: &str = "INTERACTIVE_QC_PYSCF_PYTHON";
 
 /// Environment variable selecting the pinned Python worker script.
-pub const PYSCF_WORKER_ENV: &str = "CHEMPROJ_PYSCF_WORKER";
+pub const PYSCF_WORKER_ENV: &str = "INTERACTIVE_QC_PYSCF_WORKER";
 
 /// Exact PySCF package version expected by default.
 pub const PYSCF_PINNED_VERSION: &str = "2.15.1";
@@ -570,7 +570,7 @@ impl PyscfBackend {
 
     /// Discovers configured paths without probing the backend.
     ///
-    /// `CHEMPROJ_PYSCF_PYTHON` and `CHEMPROJ_PYSCF_WORKER` are authoritative
+    /// `INTERACTIVE_QC_PYSCF_PYTHON` and `INTERACTIVE_QC_PYSCF_WORKER` are authoritative
     /// when non-empty. Otherwise the pinned per-user PySCF virtual-environment
     /// candidates and the embedded pinned worker are used. A bare Python command
     /// override is resolved through `PATH` during discovery; an explicit path
@@ -1135,14 +1135,14 @@ fn resolve_bare_command_in_path(
 /// The second recognizes the machine-local staged backend layout shared with
 /// xTB. The distinction matters on Windows: the first expression is under
 /// roaming application data, while the verified backend virtual environment is
-/// under `%LOCALAPPDATA%\chemproj`.
+/// under `%LOCALAPPDATA%\interactive-qc`.
 fn discovery_data_dirs() -> Vec<PathBuf> {
     let mut data_dirs = Vec::new();
-    if let Some(project_dirs) = ProjectDirs::from("dev", "chemproj", "chemproj") {
+    if let Some(project_dirs) = ProjectDirs::from("dev", "interactive-qc", "interactive-qc") {
         data_dirs.push(project_dirs.data_dir().to_path_buf());
     }
     if let Some(base_dirs) = BaseDirs::new() {
-        let staged_data_dir = base_dirs.data_local_dir().join("chemproj");
+        let staged_data_dir = base_dirs.data_local_dir().join("interactive-qc");
         if !data_dirs.contains(&staged_data_dir) {
             data_dirs.push(staged_data_dir);
         }
@@ -1174,7 +1174,7 @@ fn discover_python_executable(
 
     if data_dirs.is_empty() {
         return Err(BackendError::Unavailable(
-            "could not determine any per-user chemproj data directory for PySCF discovery"
+            "could not determine any per-user interactive-qc data directory for PySCF discovery"
                 .to_owned(),
         ));
     }
@@ -3797,7 +3797,7 @@ mod tests {
         assert!(matches!(error, BackendError::Unavailable(_)));
         let message = error.to_string();
         assert!(message.contains(
-            "PySCF Python interpreter from the CHEMPROJ_PYSCF_PYTHON environment variable is unavailable"
+            "PySCF Python interpreter from the INTERACTIVE_QC_PYSCF_PYTHON environment variable is unavailable"
         ));
         assert!(message.contains(&missing.display().to_string()));
     }
@@ -3820,7 +3820,7 @@ mod tests {
     #[test]
     #[ignore = "requires a real explicitly configured PySCF 2.15.1 installation"]
     fn real_pyscf_finite_difference_configuration_single_point_when_explicitly_enabled() {
-        if env::var_os("CHEMPROJ_RUN_PYSCF_INTEGRATION").is_none() {
+        if env::var_os("INTERACTIVE_QC_RUN_PYSCF_INTEGRATION").is_none() {
             return;
         }
         let backend = PyscfBackend::discover_with(|config| {
@@ -3848,7 +3848,7 @@ mod tests {
     #[test]
     #[ignore = "requires a real explicitly configured PySCF 2.15.1 installation"]
     fn real_pyscf_h2_single_point_when_explicitly_enabled() {
-        if env::var_os("CHEMPROJ_RUN_PYSCF_INTEGRATION").is_none() {
+        if env::var_os("INTERACTIVE_QC_RUN_PYSCF_INTEGRATION").is_none() {
             return;
         }
         let backend = PyscfBackend::discover().unwrap();

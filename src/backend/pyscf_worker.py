@@ -1,4 +1,4 @@
-"""Machine-readable PySCF worker for chemproj.
+"""Machine-readable PySCF worker for interactive-qc.
 
 Protocol/interface version 2
 ----------------------------
@@ -193,7 +193,7 @@ class _StreamCapture:
         self._lock = threading.Lock()
         self._thread = threading.Thread(
             target=self._drain,
-            name=f"chemproj-pyscf-{stream_name}-capture",
+            name=f"interactive-qc-pyscf-{stream_name}-capture",
             daemon=True,
         )
 
@@ -427,11 +427,11 @@ def isolated_pyscf_config() -> Any:
 
     old_value_present = "PYSCF_CONFIG_FILE" in os.environ
     old_value = os.environ.get("PYSCF_CONFIG_FILE")
-    with tempfile.TemporaryDirectory(prefix="chemproj-pyscf-conf-") as directory:
+    with tempfile.TemporaryDirectory(prefix="interactive-qc-pyscf-conf-") as directory:
         config_path = os.path.join(directory, "empty_pyscf_conf.py")
         with open(config_path, "w", encoding="utf-8") as config_file:
             config_file.write(
-                "# Intentionally empty: chemproj isolates PySCF from ambient user configuration.\n"
+                "# Intentionally empty: interactive-qc isolates PySCF from ambient user configuration.\n"
             )
         os.environ["PYSCF_CONFIG_FILE"] = config_path
         try:

@@ -27,7 +27,7 @@
 //!   references, and are not implemented as validation cases here.
 //!
 //! The harness refuses to touch any backend unless the environment variable
-//! `CHEMPROJ_RUN_REAL_BACKEND_VALIDATION` is exactly `1`. When the gate is not
+//! `INTERACTIVE_QC_RUN_REAL_BACKEND_VALIDATION` is exactly `1`. When the gate is not
 //! enabled it still emits a structured JSON report explaining that the gate is
 //! disabled, and exits 0 without any discovery, probe, or subprocess work.
 //!
@@ -47,14 +47,14 @@ use std::time::Instant;
 
 use serde::Serialize;
 
-use chemproj::backend::pyscf::{PyscfBackend, PyscfDftGridPruning, PyscfNumericalSettings};
-use chemproj::backend::reference_cases::{
+use interactive_qc::backend::pyscf::{PyscfBackend, PyscfDftGridPruning, PyscfNumericalSettings};
+use interactive_qc::backend::reference_cases::{
     FINITE_DIFFERENCE_SCF_CONV_TOL_UPPER_BOUND, FiniteDifferenceScheme, GeometryReferenceKind,
     ObservableKind, PYSCF_FD_DFT_GRID_LEVEL_MINIMUM, PYSCF_FINITE_DIFFERENCE_PROTOCOL,
     PyscfDftGridPruningPolicy, ReferenceCase, ReferenceCaseId, ReferenceValueStatus,
     reference_case, reference_cases,
 };
-use chemproj::backend::validation::{
+use interactive_qc::backend::validation::{
     BackendOutputValidationReport, BackendRunProvenance, CentralDifferenceExecutionReport,
     CentralDifferencePlan, ENERGY_ACCURACY_LIMITATION, ENERGY_REGRESSION_SCOPE_NOTE,
     FiniteDifferenceDirection, FiniteDifferenceEvaluationOutcome, FiniteDifferenceEvaluationPoint,
@@ -72,22 +72,22 @@ use chemproj::backend::validation::{
     validate_backend_output_usability, validate_request_geometry_against_reference,
     validate_single_point_against_compatible_cases,
 };
-use chemproj::backend::xtb::{
+use interactive_qc::backend::xtb::{
     XTB_DEFAULT_ELECTRONIC_TEMPERATURE_KELVIN, XtbBackend, XtbConfig, XtbNumericalSettings,
 };
-use chemproj::backend::{
+use interactive_qc::backend::{
     BackendDescriptor, BackendError, BackendGeometryAtom, BackendKind, QuantumBackend,
     SinglePointOutput, SinglePointRequest,
 };
-use chemproj::data::element_by_symbol;
-use chemproj::domain::{AtomId, Position, SolvationEnvironment};
-use chemproj::i18n::{tr, tr_args};
-use chemproj::persistence::write_text_atomic;
-use chemproj::simulation::BOHR_ANGSTROMS;
+use interactive_qc::data::element_by_symbol;
+use interactive_qc::domain::{AtomId, Position, SolvationEnvironment};
+use interactive_qc::i18n::{tr, tr_args};
+use interactive_qc::persistence::write_text_atomic;
+use interactive_qc::simulation::BOHR_ANGSTROMS;
 
 /// Exact environment gate for real-backend execution. The value must be
 /// exactly `1`; any other value or absence leaves the gate disabled.
-const GATE_ENV_VAR: &str = "CHEMPROJ_RUN_REAL_BACKEND_VALIDATION";
+const GATE_ENV_VAR: &str = "INTERACTIVE_QC_RUN_REAL_BACKEND_VALIDATION";
 
 /// Machine-readable report schema version of this harness itself.
 ///
@@ -116,7 +116,7 @@ const EXIT_USAGE: u8 = 2;
 fn usage_text() -> String {
     tr_args(
         "validation-harness-usage",
-        &chemproj::i18n_args!(
+        &interactive_qc::i18n_args!(
             "tool-name" => "validation_harness",
             "usage-syntax" => "--backend pyscf|xtb [--case all|H2|H2O|CH4|NH3|CO2|H|C|N|O] [--output PATH]",
             "json-format" => "JSON",
@@ -208,7 +208,7 @@ fn parse_cli(args: &[String]) -> ParseResult {
             if token.len() > 1 && token.starts_with('-') {
                 return ParseResult::Error(tr_args(
                     "validation-harness-error-unknown-option",
-                    &chemproj::i18n_args!(
+                    &interactive_qc::i18n_args!(
                         "option" => token,
                         "backend-flag" => "--backend",
                         "case-flag" => "--case",
@@ -218,7 +218,7 @@ fn parse_cli(args: &[String]) -> ParseResult {
             }
             return ParseResult::Error(tr_args(
                 "validation-harness-error-unexpected-positional",
-                &chemproj::i18n_args!(
+                &interactive_qc::i18n_args!(
                     "argument" => token,
                     "backend-flag" => "--backend",
                     "case-flag" => "--case",
@@ -240,7 +240,7 @@ fn parse_cli(args: &[String]) -> ParseResult {
                             None => {
                                 return ParseResult::Error(tr_args(
                                     "validation-harness-error-option-requires-value",
-                                    &chemproj::i18n_args!("option" => $name),
+                                    &interactive_qc::i18n_args!("option" => $name),
                                 ));
                             }
                         }
@@ -254,7 +254,7 @@ fn parse_cli(args: &[String]) -> ParseResult {
                 if backend.is_some() {
                     return ParseResult::Error(tr_args(
                         "validation-harness-error-option-repeated",
-                        &chemproj::i18n_args!("option" => "--backend"),
+                        &interactive_qc::i18n_args!("option" => "--backend"),
                     ));
                 }
                 let value = flag_value!("--backend");
@@ -263,7 +263,7 @@ fn parse_cli(args: &[String]) -> ParseResult {
                     Some(BackendKind::Tblite) | None => {
                         return ParseResult::Error(tr_args(
                             "validation-harness-error-invalid-backend",
-                            &chemproj::i18n_args!(
+                            &interactive_qc::i18n_args!(
                                 "value" => value.as_str(),
                                 "pyscf-identifier" => "pyscf",
                                 "xtb-identifier" => "xtb",
@@ -276,7 +276,7 @@ fn parse_cli(args: &[String]) -> ParseResult {
                 if case.is_some() {
                     return ParseResult::Error(tr_args(
                         "validation-harness-error-option-repeated",
-                        &chemproj::i18n_args!("option" => "--case"),
+                        &interactive_qc::i18n_args!("option" => "--case"),
                     ));
                 }
                 let value = flag_value!("--case");
@@ -290,7 +290,7 @@ fn parse_cli(args: &[String]) -> ParseResult {
                             .join(", ");
                         return ParseResult::Error(tr_args(
                             "validation-harness-error-invalid-case",
-                            &chemproj::i18n_args!(
+                            &interactive_qc::i18n_args!(
                                 "value" => value.as_str(),
                                 "all-token" => "all",
                                 "formulas" => formulas,
@@ -303,14 +303,14 @@ fn parse_cli(args: &[String]) -> ParseResult {
                 if output.is_some() {
                     return ParseResult::Error(tr_args(
                         "validation-harness-error-option-repeated",
-                        &chemproj::i18n_args!("option" => "--output"),
+                        &interactive_qc::i18n_args!("option" => "--output"),
                     ));
                 }
                 let value = flag_value!("--output");
                 if value.is_empty() {
                     return ParseResult::Error(tr_args(
                         "validation-harness-error-output-path-empty",
-                        &chemproj::i18n_args!("output-flag" => "--output"),
+                        &interactive_qc::i18n_args!("output-flag" => "--output"),
                     ));
                 }
                 output = Some(PathBuf::from(value));
@@ -318,7 +318,7 @@ fn parse_cli(args: &[String]) -> ParseResult {
             other => {
                 return ParseResult::Error(tr_args(
                     "validation-harness-error-unknown-option",
-                    &chemproj::i18n_args!(
+                    &interactive_qc::i18n_args!(
                         "option" => other,
                         "backend-flag" => "--backend",
                         "case-flag" => "--case",
@@ -338,7 +338,7 @@ fn parse_cli(args: &[String]) -> ParseResult {
         }),
         None => ParseResult::Error(tr_args(
             "validation-harness-error-backend-required",
-            &chemproj::i18n_args!("backend-flag" => "--backend"),
+            &interactive_qc::i18n_args!("backend-flag" => "--backend"),
         )),
     }
 }
@@ -2371,7 +2371,7 @@ fn backend_error_section(
 
 fn backend_probed_section(
     kind: BackendKind,
-    descriptor: &chemproj::backend::BackendDescriptor,
+    descriptor: &interactive_qc::backend::BackendDescriptor,
     configured: &ConfiguredValidationBackend,
 ) -> BackendSectionDto {
     BackendSectionDto {
@@ -2503,11 +2503,11 @@ fn main() -> ExitCode {
             Err(_) => {
                 let message = tr_args(
                     "validation-harness-error-nonunicode-argument",
-                    &chemproj::i18n_args!("position" => (position + 1).to_string()),
+                    &interactive_qc::i18n_args!("position" => (position + 1).to_string()),
                 );
                 let error = tr_args(
                     "validation-harness-error-prefix",
-                    &chemproj::i18n_args!("message" => message),
+                    &interactive_qc::i18n_args!("message" => message),
                 );
                 eprintln!("{error}\n\n{}", usage_text());
                 return ExitCode::from(EXIT_USAGE);
@@ -2522,7 +2522,7 @@ fn main() -> ExitCode {
         ParseResult::Error(message) => {
             let error = tr_args(
                 "validation-harness-error-prefix",
-                &chemproj::i18n_args!("message" => message),
+                &interactive_qc::i18n_args!("message" => message),
             );
             eprintln!("{error}\n\n{}", usage_text());
             return ExitCode::from(EXIT_USAGE);
@@ -2541,7 +2541,7 @@ fn main() -> ExitCode {
                 "{}",
                 tr_args(
                     "validation-harness-error-serialize-report",
-                    &chemproj::i18n_args!(
+                    &interactive_qc::i18n_args!(
                         "json-format" => "JSON",
                         "error" => error.to_string(),
                     ),
@@ -2558,7 +2558,7 @@ fn main() -> ExitCode {
                     "{}",
                     tr_args(
                         "validation-harness-error-write-report-path",
-                        &chemproj::i18n_args!(
+                        &interactive_qc::i18n_args!(
                             "path" => path.display().to_string(),
                             "error" => error.to_string(),
                         ),
@@ -2591,8 +2591,8 @@ fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chemproj::backend::pyscf::PyscfConfig;
-    use chemproj::backend::validation::assess_reference_input_compatibility;
+    use interactive_qc::backend::pyscf::PyscfConfig;
+    use interactive_qc::backend::validation::assess_reference_input_compatibility;
 
     fn parse(tokens: &[&str]) -> ParseResult {
         let args: Vec<String> = tokens.iter().map(|token| (*token).to_owned()).collect();
@@ -2603,7 +2603,7 @@ mod tests {
     fn localized_usage_preserves_exact_default_english_operator_text() {
         assert_eq!(
             usage_text(),
-            "usage: validation_harness --backend pyscf|xtb [--case all|H2|H2O|CH4|NH3|CO2|H|C|N|O] [--output PATH]\n\nRuns real quantum-backend single-point calculations for the static reference\ncases and writes a structured JSON screening report to stdout or --output PATH.\n\nRequired:\n  --backend pyscf|xtb   backend family to use; exact lowercase; no fallback\n\nOptional:\n  --case all|FORMULA    one reference case formula (exact ASCII, for example\n                        H2, H2O, CH4, NH3, CO2, H, C, N, O) or all (default)\n  --output PATH         write the report to PATH instead of stdout\n  -h, --help            print this help and exit\n\nReal-backend execution is gated: no discovery, probe, or calculation is ever\nperformed unless the environment variable CHEMPROJ_RUN_REAL_BACKEND_VALIDATION\nis exactly `1`. Without the gate a structured gate-disabled report is emitted\nand the exit status is still 0.\n\nInterpretation: probe success, single-point success, finite-difference execution,\nand any screening pass are NOT scientific validation. Energy regression is never\nperformed (no vetted references are supplied). Finite-difference displaced points\nare executed only after the exact environment gate is enabled and then only when\nthe undisplaced point supplies usable analytic-gradient evidence; numerical\nscreening additionally requires complete usable evidence and compliant protocol\nmetadata. xTB uses the owner-approved explicit --acc 0.01 finite-difference\nprotocol metadata; even a protocol-compliant xTB screening pass remains\nprovisional internal-consistency evidence, not scientific validation."
+            "usage: validation_harness --backend pyscf|xtb [--case all|H2|H2O|CH4|NH3|CO2|H|C|N|O] [--output PATH]\n\nRuns real quantum-backend single-point calculations for the static reference\ncases and writes a structured JSON screening report to stdout or --output PATH.\n\nRequired:\n  --backend pyscf|xtb   backend family to use; exact lowercase; no fallback\n\nOptional:\n  --case all|FORMULA    one reference case formula (exact ASCII, for example\n                        H2, H2O, CH4, NH3, CO2, H, C, N, O) or all (default)\n  --output PATH         write the report to PATH instead of stdout\n  -h, --help            print this help and exit\n\nReal-backend execution is gated: no discovery, probe, or calculation is ever\nperformed unless the environment variable INTERACTIVE_QC_RUN_REAL_BACKEND_VALIDATION\nis exactly `1`. Without the gate a structured gate-disabled report is emitted\nand the exit status is still 0.\n\nInterpretation: probe success, single-point success, finite-difference execution,\nand any screening pass are NOT scientific validation. Energy regression is never\nperformed (no vetted references are supplied). Finite-difference displaced points\nare executed only after the exact environment gate is enabled and then only when\nthe undisplaced point supplies usable analytic-gradient evidence; numerical\nscreening additionally requires complete usable evidence and compliant protocol\nmetadata. xTB uses the owner-approved explicit --acc 0.01 finite-difference\nprotocol metadata; even a protocol-compliant xTB screening pass remains\nprovisional internal-consistency evidence, not scientific validation."
         );
     }
 
@@ -2855,7 +2855,7 @@ mod tests {
     fn gate_disabled_report_serializes_to_json() {
         let report = gate_disabled_report(&test_cli(), GateObservation::Absent);
         let json = serde_json::to_string_pretty(&report).expect("report must serialize");
-        assert!(json.contains("CHEMPROJ_RUN_REAL_BACKEND_VALIDATION"));
+        assert!(json.contains("INTERACTIVE_QC_RUN_REAL_BACKEND_VALIDATION"));
         assert!(json.contains("\"schema_version\": 3"));
         assert!(json.contains("not-attempted"));
     }
@@ -3271,7 +3271,7 @@ mod tests {
             self.kind
         }
 
-        fn probe(&self) -> Result<chemproj::backend::BackendDescriptor, BackendError> {
+        fn probe(&self) -> Result<interactive_qc::backend::BackendDescriptor, BackendError> {
             panic!("run_case never probes the backend")
         }
 

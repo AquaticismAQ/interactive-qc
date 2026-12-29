@@ -579,7 +579,7 @@ mod implementation {
                 .map_err(|error| extraction_error("bond-orders", &error))?;
             let bond_order_matrix =
                 dense_bond_orders_from_tensor(&bond_order_tensor, request.atoms().len())?;
-            // Charges are not part of the chemproj typed output contract, but
+            // Charges are not part of the interactive-qc typed output contract, but
             // extracting them verifies that the native result object is a
             // complete single-point record rather than silently omitting the
             // documented property most closely tied to charge bookkeeping.

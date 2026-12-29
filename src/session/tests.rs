@@ -313,10 +313,10 @@ fn adapter_error_display_matches_default_english_exactly_for_every_variant() {
     let cases = [
         (
             AdapterError::WrongFormat {
-                expected: "chemproj-scene",
-                found: "chemproj-preferences".to_owned(),
+                expected: "interactive-qc-scene",
+                found: "interactive-qc-preferences".to_owned(),
             },
-            "not a chemproj-scene document: format field is \"chemproj-preferences\"",
+            "not a document of type interactive-qc-scene: format field is \"interactive-qc-preferences\"",
         ),
         (
             AdapterError::UnsupportedSchemaVersion {
@@ -414,7 +414,7 @@ fn adapter_error_display_matches_default_english_exactly_for_every_variant() {
 fn adapter_error_sources_match_the_legacy_thiserror_chains() {
     for error in [
         AdapterError::WrongFormat {
-            expected: "chemproj-scene",
+            expected: "interactive-qc-scene",
             found: "other".to_owned(),
         },
         AdapterError::UnsupportedSchemaVersion {

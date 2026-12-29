@@ -4,7 +4,7 @@
 # validation payloads, lower-level error text, machine identifiers, and numeric
 # values are supplied as untranslated data arguments rather than translated prose.
 
-session-adapter-error-wrong-format = not a { $expected } document: format field is { $found }
+session-adapter-error-wrong-format = not a document of type { $expected }: format field is { $found }
 session-adapter-error-unsupported-schema-version = unsupported scene schema version { $found }; this adapter supports version { $supported }
 session-adapter-error-invalid-scene-dto = scene DTO validation failed:
     { $details }

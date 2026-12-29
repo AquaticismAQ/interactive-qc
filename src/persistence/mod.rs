@@ -11,7 +11,7 @@
 //!
 //! Two independent, versioned, human-readable JSON document kinds:
 //!
-//! - **Scene** ([`SceneDto`], tag `chemproj-scene`): the complete
+//! - **Scene** ([`SceneDto`], tag `interactive-qc-scene`): the complete
 //!   authoritative state needed to reconstruct a simulation exactly — stable
 //!   atom IDs, nuclear identities (proton count Z and neutron count N; mass
 //!   number A = Z + N is derived and not stored), positions, velocities, the
@@ -22,7 +22,7 @@
 //!   load), method/data version provenance, simulation time, timestep,
 //!   thermostat settings and scene settings (requested speed, bond-analysis
 //!   hysteresis thresholds).
-//! - **Preferences** ([`AppPreferencesDto`], tag `chemproj-preferences`):
+//! - **Preferences** ([`AppPreferencesDto`], tag `interactive-qc-preferences`):
 //!   display and panel preferences plus the selected quantum backend and xTB
 //!   electronic-temperature execution configuration, kept strictly separate
 //!   from scene state per the design document. Changing them never mutates

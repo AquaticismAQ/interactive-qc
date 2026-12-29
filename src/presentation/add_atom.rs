@@ -48,9 +48,9 @@
 //! # Example
 //!
 //! ```
-//! use chemproj::data::element_by_symbol;
-//! use chemproj::domain::{Position, Velocity};
-//! use chemproj::presentation::add_atom::{AddAtomForm, FinishContext};
+//! use interactive_qc::data::element_by_symbol;
+//! use interactive_qc::domain::{Position, Velocity};
+//! use interactive_qc::presentation::add_atom::{AddAtomForm, FinishContext};
 //!
 //! let carbon = element_by_symbol("C").expect("carbon is in the table");
 //! let form = AddAtomForm::quick_add(carbon);

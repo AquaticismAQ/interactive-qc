@@ -15,7 +15,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Value of the top-level `format` field identifying a preferences document.
-pub const PREFERENCES_FORMAT_TAG: &str = "chemproj-preferences";
+pub const PREFERENCES_FORMAT_TAG: &str = "interactive-qc-preferences";
 
 /// The preferences schema version this build writes. Version 2 added the
 /// `quantum_backend` field, version 3 added the explicit xTB electronic

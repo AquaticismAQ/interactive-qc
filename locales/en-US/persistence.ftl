@@ -4,7 +4,7 @@
 # and lower-level error text are supplied as untranslated data arguments.
 
 persistence-format-error-malformed-json = malformed JSON: { $detail }
-persistence-format-error-wrong-format = not a { $expected } document: { $details }
+persistence-format-error-wrong-format = not a document of type { $expected }: { $details }
 persistence-format-error-unsupported-version = unsupported schema version { $found }; this build reads { $supported }. Do not edit the file to force it open: version incompatibility is reported rather than silently reinterpreted
 persistence-format-error-not-utf8 = not valid UTF-8 text ({ $detail }); documents written by this application are UTF-8 JSON, so this is probably a binary file or belongs to another application
 persistence-format-error-validation = validation failed:

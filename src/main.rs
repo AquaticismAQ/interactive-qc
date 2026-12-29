@@ -1,3 +1,3 @@
 fn main() {
-    chemproj::app::run();
+    interactive_qc::app::run();
 }

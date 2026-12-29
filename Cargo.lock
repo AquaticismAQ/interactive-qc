@@ -1788,26 +1788,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
 
 [[package]]
-name = "chemproj"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_egui",
- "directories",
- "egui_extras",
- "fluent-bundle",
- "intl-memoizer",
- "rand 0.9.5",
- "rand_chacha",
- "serde",
- "serde_json",
- "tblite",
- "tempfile",
- "thiserror 2.0.21",
- "unic-langid",
-]
-
-[[package]]
 name = "clang-sys"
 version = "1.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3111,6 +3091,26 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c033f80b2c113cdf91ab7a33faa9cbc014726dcad99880c8609af2a370edf37d"
 dependencies = [
  "libc",
+]
+
+[[package]]
+name = "interactive-qc"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_egui",
+ "directories",
+ "egui_extras",
+ "fluent-bundle",
+ "intl-memoizer",
+ "rand 0.9.5",
+ "rand_chacha",
+ "serde",
+ "serde_json",
+ "tblite",
+ "tempfile",
+ "thiserror 2.0.21",
+ "unic-langid",
 ]
 
 [[package]]

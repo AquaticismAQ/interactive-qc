@@ -410,7 +410,7 @@ impl BackendJobExecutor for ThreadedQuantumBackendExecutor {
     fn start_job(&self, execution: BackendJobExecution) -> Result<(), BackendJobSpawnError> {
         let backend = Arc::clone(&self.backend);
         let (identity, request, cancellation, completion_sender) = execution.into_parts();
-        let thread_name = format!("chemproj-backend-job-{}", identity.job_id().get());
+        let thread_name = format!("interactive-qc-backend-job-{}", identity.job_id().get());
 
         thread::Builder::new()
             .name(thread_name)

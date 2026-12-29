@@ -46,7 +46,7 @@ use crate::backend::{
 use crate::domain::{ImplicitSolvation, ImplicitSolvationModel};
 
 /// Environment variable taking precedence over PATH and the staged installation.
-pub const XTB_EXECUTABLE_ENV: &str = "CHEMPROJ_XTB_EXE";
+pub const XTB_EXECUTABLE_ENV: &str = "INTERACTIVE_QC_XTB_EXE";
 
 /// Exact native xtb release supported by this adapter.
 pub const XTB_PINNED_VERSION: &str = "6.8.0";
@@ -97,7 +97,7 @@ const XTBJSON_FILE_NAME: &str = "xtbout.json";
 const GRADIENT_FILE_NAME: &str = "gradient";
 const WBO_FILE_NAME: &str = "wbo";
 const SCC_NOT_CONVERGED_FILE_NAME: &str = ".sccnotconverged";
-const XYZ_COMMENT: &str = "chemproj GFN2-xTB single point; coordinates in angstrom";
+const XYZ_COMMENT: &str = "interactive-qc GFN2-xTB single point; coordinates in angstrom";
 const CAPTURE_TAIL_CHARS: usize = 1200;
 const JSON_GRADIENT_ENERGY_TOLERANCE_EH: f64 = 2.0e-8;
 
@@ -406,9 +406,9 @@ pub struct XtbBackend {
 impl XtbBackend {
     /// Discovers the configured native xtb executable.
     ///
-    /// Discovery order is (1) a non-empty authoritative `CHEMPROJ_XTB_EXE`,
+    /// Discovery order is (1) a non-empty authoritative `INTERACTIVE_QC_XTB_EXE`,
     /// (2) `xtb`/`xtb.exe` in PATH order, and (3) the documented per-user
-    /// staged installation below `<local application data>/chemproj/backends/xtb-6.8.0`.
+    /// staged installation below `<local application data>/interactive-qc/backends/xtb-6.8.0`.
     /// A discovered file is only a candidate until [`QuantumBackend::probe`]
     /// executes it and checks the exact version; even a successful probe is not
     /// scientific validation of xTB for a particular system. There is no fallback
@@ -736,9 +736,9 @@ fn xtb_executable_name() -> &'static str {
 /// Documented per-user staged installation roots.
 ///
 /// On Windows `BaseDirs::data_local_dir()` is `%LOCALAPPDATA%`, making the
-/// primary root `%LOCALAPPDATA%\\chemproj\\backends\\xtb-6.8.0`; this is the
+/// primary root `%LOCALAPPDATA%\\interactive-qc\\backends\\xtb-6.8.0`; this is the
 /// location of the owner-staged official Windows archive. On Unix-like systems
-/// it is the platform local-data directory with the same `chemproj/backends`
+/// it is the platform local-data directory with the same `interactive-qc/backends`
 /// suffix. This path is a discovery fallback only: finding a file there is not
 /// availability or scientific-validation evidence until `probe()` executes it.
 fn staged_install_roots() -> Vec<PathBuf> {
@@ -746,7 +746,7 @@ fn staged_install_roots() -> Vec<PathBuf> {
         .map(|dirs| {
             vec![
                 dirs.data_local_dir()
-                    .join("chemproj")
+                    .join("interactive-qc")
                     .join("backends")
                     .join(PINNED_INSTALL_DIRECTORY),
             ]
@@ -2378,7 +2378,8 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn windows_command_program_uses_forward_slashes_to_keep_xtbout_json_valid() {
-        let executable = Path::new(r"C:\users\example\chemproj\backends\xtb-6.8.0\bin\xtb.exe");
+        let executable =
+            Path::new(r"C:\users\example\interactive-qc\backends\xtb-6.8.0\bin\xtb.exe");
         let command = build_single_point_command(
             executable,
             Path::new("work"),
@@ -2389,7 +2390,7 @@ mod tests {
         );
         assert_eq!(
             command.get_program(),
-            OsStr::new("C:/users/example/chemproj/backends/xtb-6.8.0/bin/xtb.exe")
+            OsStr::new("C:/users/example/interactive-qc/backends/xtb-6.8.0/bin/xtb.exe")
         );
     }
 
@@ -2527,7 +2528,7 @@ mod tests {
             xyz,
             concat!(
                 "2\n",
-                "chemproj GFN2-xTB single point; coordinates in angstrom\n",
+                "interactive-qc GFN2-xTB single point; coordinates in angstrom\n",
                 "O +0.0000000000000000e0 +0.0000000000000000e0 +0.0000000000000000e0\n",
                 "H +5.0000000000000000e-1 -2.5000000000000000e-1 +1.0000000000000000e0\n"
             )
@@ -3636,10 +3637,10 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires CHEMPROJ_XTB_EXE to point at the official native xtb 6.8.0 executable"]
+    #[ignore = "requires INTERACTIVE_QC_XTB_EXE to point at the official native xtb 6.8.0 executable"]
     fn real_xtb_probe_and_h2_single_point() {
         let executable = env::var_os(XTB_EXECUTABLE_ENV).expect(
-            "set CHEMPROJ_XTB_EXE to the native xtb 6.8.0 executable for this ignored test",
+            "set INTERACTIVE_QC_XTB_EXE to the native xtb 6.8.0 executable for this ignored test",
         );
         let backend = XtbBackend::from_executable(PathBuf::from(executable));
         let descriptor = backend.probe().unwrap();
@@ -3662,10 +3663,10 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires CHEMPROJ_XTB_EXE to point at the official native xtb 6.8.0 executable"]
+    #[ignore = "requires INTERACTIVE_QC_XTB_EXE to point at the official native xtb 6.8.0 executable"]
     fn real_xtb_explicit_numerical_settings_are_accepted() {
         let executable = env::var_os(XTB_EXECUTABLE_ENV).expect(
-            "set CHEMPROJ_XTB_EXE to the native xtb 6.8.0 executable for this ignored test",
+            "set INTERACTIVE_QC_XTB_EXE to the native xtb 6.8.0 executable for this ignored test",
         );
         let config = XtbConfig::new(PathBuf::from(executable))
             .with_accuracy(0.5)
@@ -3689,10 +3690,10 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires CHEMPROJ_XTB_EXE to point at the official native xtb 6.8.0 executable"]
+    #[ignore = "requires INTERACTIVE_QC_XTB_EXE to point at the official native xtb 6.8.0 executable"]
     fn real_xtb_charged_open_shell_h2plus_uses_requested_charge_and_uhf() {
         let executable = env::var_os(XTB_EXECUTABLE_ENV).expect(
-            "set CHEMPROJ_XTB_EXE to the native xtb 6.8.0 executable for this ignored test",
+            "set INTERACTIVE_QC_XTB_EXE to the native xtb 6.8.0 executable for this ignored test",
         );
         let backend = XtbBackend::from_executable(PathBuf::from(executable));
         let request = SinglePointRequest::new(
@@ -3724,10 +3725,10 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires CHEMPROJ_XTB_EXE to point at the official native xtb 6.8.0 executable"]
+    #[ignore = "requires INTERACTIVE_QC_XTB_EXE to point at the official native xtb 6.8.0 executable"]
     fn real_xtb_water_sparse_wbo_is_not_fabricated() {
         let executable = env::var_os(XTB_EXECUTABLE_ENV).expect(
-            "set CHEMPROJ_XTB_EXE to the native xtb 6.8.0 executable for this ignored test",
+            "set INTERACTIVE_QC_XTB_EXE to the native xtb 6.8.0 executable for this ignored test",
         );
         let backend = XtbBackend::from_executable(PathBuf::from(executable));
         let request = SinglePointRequest::new(
@@ -3766,7 +3767,7 @@ mod tests {
         expected_flag: &str,
     ) {
         let executable = env::var_os(XTB_EXECUTABLE_ENV).expect(
-            "set CHEMPROJ_XTB_EXE to the native xtb 6.8.0 executable for this ignored test",
+            "set INTERACTIVE_QC_XTB_EXE to the native xtb 6.8.0 executable for this ignored test",
         );
         let backend = XtbBackend::from_executable(PathBuf::from(executable));
         let request = h2o_request_with_solvation(model, CanonicalSolvent::Water);
@@ -3888,13 +3889,13 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires CHEMPROJ_XTB_EXE to point at the official native xtb 6.8.0 executable"]
+    #[ignore = "requires INTERACTIVE_QC_XTB_EXE to point at the official native xtb 6.8.0 executable"]
     fn real_xtb_water_alpb_water_single_point_execution_evidence() {
         assert_real_xtb_water_solvation_execution_evidence(ImplicitSolvationModel::Alpb, "--alpb");
     }
 
     #[test]
-    #[ignore = "requires CHEMPROJ_XTB_EXE to point at the official native xtb 6.8.0 executable"]
+    #[ignore = "requires INTERACTIVE_QC_XTB_EXE to point at the official native xtb 6.8.0 executable"]
     fn real_xtb_water_gbsa_water_single_point_execution_evidence() {
         assert_real_xtb_water_solvation_execution_evidence(ImplicitSolvationModel::Gbsa, "--gbsa");
     }

@@ -8,10 +8,10 @@ fn run() -> io::Result<ExitCode> {
     use std::time::{SystemTime, UNIX_EPOCH};
 
     let executable = std::env::current_exe()?;
-    let app = executable.with_file_name("chemproj.exe");
+    let app = executable.with_file_name("interactive-qc.exe");
     if !app.is_file() {
         eprintln!(
-            "Cannot find chemproj.exe next to the launcher: {}",
+            "Cannot find interactive-qc.exe next to the launcher: {}",
             app.display()
         );
         eprintln!("Press Enter to close.");

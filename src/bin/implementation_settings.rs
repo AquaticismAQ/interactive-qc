@@ -24,12 +24,12 @@ use std::path::{Path, PathBuf};
 use bevy::prelude::*;
 use bevy_egui::{EguiContexts, EguiPlugin, EguiPrimaryContextPass, egui};
 
-use chemproj::i18n::{tr, tr_args};
-use chemproj::persistence::write_text_atomic;
-use chemproj::presentation::settings_ui::{
+use interactive_qc::i18n::{tr, tr_args};
+use interactive_qc::persistence::write_text_atomic;
+use interactive_qc::presentation::settings_ui::{
     SettingsUiState, restore_settings_state_from_snapshot, show_settings_ui,
 };
-use chemproj::settings::{
+use interactive_qc::settings::{
     DecisionValue, ImplementationDecisionSettings, ImplementationDecisionSettingsState,
 };
 
@@ -89,7 +89,7 @@ impl StartupSnapshot {
         let (settings_state, restore_snapshot_json, file_notice) = match self {
             StartupSnapshot::Absent => (default_state(), None, None),
             StartupSnapshot::Restored { state, json } => {
-                let args = chemproj::i18n_args!(
+                let args = interactive_qc::i18n_args!(
                     "path" => snapshot_path.display().to_string(),
                 );
                 (
@@ -116,7 +116,7 @@ fn load_startup_snapshot(path: &Path) -> StartupSnapshot {
         Ok(text) => text,
         Err(error) if error.kind() == ErrorKind::NotFound => return StartupSnapshot::Absent,
         Err(error) => {
-            let args = chemproj::i18n_args!(
+            let args = interactive_qc::i18n_args!(
                 "path" => path.display().to_string(),
                 "error" => error.to_string(),
                 "ask-value" => DecisionValue::Ask.as_str(),
@@ -129,7 +129,7 @@ fn load_startup_snapshot(path: &Path) -> StartupSnapshot {
     match restore_settings_state_from_snapshot(&text) {
         Ok(state) => StartupSnapshot::Restored { state, json: text },
         Err(error) => {
-            let args = chemproj::i18n_args!(
+            let args = interactive_qc::i18n_args!(
                 "path" => path.display().to_string(),
                 "error" => error.to_string(),
                 "ask-value" => DecisionValue::Ask.as_str(),
@@ -168,7 +168,7 @@ fn settings_tool_ui(
             .id_salt("implementation_settings_tool_scroll")
             .show(ui, |ui| {
                 let tool = &mut *tool;
-                let args = chemproj::i18n_args!(
+                let args = interactive_qc::i18n_args!(
                     "path" => tool.snapshot_path.display().to_string(),
                 );
                 ui.small(tr_args("settings-tool-snapshot-file-label", &args));
@@ -185,7 +185,7 @@ fn settings_tool_ui(
                 if let Some(json) = output.save_snapshot_json {
                     match write_text_atomic(&tool.snapshot_path, &json) {
                         Ok(()) => {
-                            let args = chemproj::i18n_args!(
+                            let args = interactive_qc::i18n_args!(
                                 "path" => tool.snapshot_path.display().to_string(),
                             );
                             tool.file_notice =
@@ -193,7 +193,7 @@ fn settings_tool_ui(
                             tool.restore_snapshot_json = Some(json);
                         }
                         Err(error) => {
-                            let args = chemproj::i18n_args!("error" => error.to_string());
+                            let args = interactive_qc::i18n_args!("error" => error.to_string());
                             tool.file_notice =
                                 Some(tr_args("settings-tool-write-error-notice", &args));
                         }
@@ -212,14 +212,14 @@ fn settings_tool_ui(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chemproj::settings::{DecisionValue, LeafId};
+    use interactive_qc::settings::{DecisionValue, LeafId};
 
     fn sample_snapshot_json() -> String {
         let mut settings = ImplementationDecisionSettings::default();
         settings.set_leaf(LeafId::ReferenceSources, DecisionValue::Skip);
         settings.set_leaf(LeafId::ReleaseScope, DecisionValue::Skip);
         let state = ImplementationDecisionSettingsState::new(settings);
-        chemproj::presentation::settings_ui::serialize_applied_settings_snapshot(&state)
+        interactive_qc::presentation::settings_ui::serialize_applied_settings_snapshot(&state)
             .expect("snapshot serializes")
     }
 

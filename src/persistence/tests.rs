@@ -421,13 +421,13 @@ fn format_error_malformed_json_display_matches_default_english_exactly() {
 #[test]
 fn format_error_wrong_format_display_matches_default_english_exactly() {
     let error = FormatError::WrongFormat {
-        expected: "chemproj-scene",
-        details: "its `format` field is \"chemproj-preferences\", not \"chemproj-scene\" — detail payload"
+        expected: "interactive-qc-scene",
+        details: "its `format` field is \"interactive-qc-preferences\", not \"interactive-qc-scene\" — detail payload"
             .to_owned(),
     };
     assert_eq!(
         error.to_string(),
-        "not a chemproj-scene document: its `format` field is \"chemproj-preferences\", not \"chemproj-scene\" — detail payload"
+        "not a document of type interactive-qc-scene: its `format` field is \"interactive-qc-preferences\", not \"interactive-qc-scene\" — detail payload"
     );
     assert_format_error_source_is_empty(&error);
 }
@@ -483,7 +483,7 @@ fn every_format_error_variant_has_an_empty_error_source_as_before() {
     for error in [
         FormatError::MalformedJson(malformed_json_fixture()),
         FormatError::WrongFormat {
-            expected: "chemproj-scene",
+            expected: "interactive-qc-scene",
             details: "detail payload".to_owned(),
         },
         FormatError::UnsupportedVersion {
@@ -611,7 +611,7 @@ impl TestDir {
             .map(|d| d.as_nanos())
             .unwrap_or(0);
         let unique = format!(
-            "chemproj-persist-test-{tag}-{}-{nanos}-{}",
+            "interactive-qc-persist-test-{tag}-{}-{nanos}-{}",
             std::process::id(),
             DIR_COUNTER.fetch_add(1, Ordering::Relaxed)
         );
@@ -673,7 +673,7 @@ fn scene_round_trip_through_string_preserves_everything() {
 #[test]
 fn scene_round_trip_through_file_preserves_everything() {
     let dir = TestDir::new("roundtrip");
-    let path = dir.file("scene.chemproj.json");
+    let path = dir.file("scene.interactive-qc.json");
 
     let mut scene = base_scene();
     attach_valid_cache(&mut scene);
@@ -765,7 +765,7 @@ fn serialized_scene_is_pretty_human_readable_json() {
     let text = serialize_scene(&scene).unwrap();
     assert!(text.contains('\n'), "output should be multi-line");
     assert!(text.ends_with('\n'), "output ends with a newline");
-    assert!(text.contains("\"format\": \"chemproj-scene\""));
+    assert!(text.contains("\"format\": \"interactive-qc-scene\""));
     assert!(text.contains("\"schema_version\": 3"));
     assert!(text.contains("\"solvation\": \"gas_phase\""));
     assert!(text.contains("\"input_electron_count\": 8"));
@@ -884,7 +884,7 @@ fn wrong_format_tag_is_rejected_precisely() {
     let err = parse_scene(&text).unwrap_err();
     match err {
         FormatError::WrongFormat { expected, details } => {
-            assert_eq!(expected, "chemproj-scene");
+            assert_eq!(expected, "interactive-qc-scene");
             assert!(details.contains("some-other-document"));
         }
         other => panic!("expected WrongFormat, got {other:?}"),
@@ -1384,7 +1384,7 @@ fn unsupported_version_is_reported_even_when_shape_is_unknown() {
     // even parse: the version probe must still produce the version error
     // rather than a confusing structural one.
     let text = r#"{
-        "format": "chemproj-scene",
+        "format": "interactive-qc-scene",
         "schema_version": 4,
         "atoms": "this shape does not exist in v3",
         "brand_new_field": {"with": ["unknown", "structure"]}
@@ -1419,7 +1419,7 @@ fn write_path_rejects_wrong_format_tag_and_version_in_memory() {
     // The load probe catches these in files, but in-memory DTOs reach
     // validation directly on the write path.
     let mut scene = base_scene();
-    scene.format = "chemproj-preferences".to_owned();
+    scene.format = "interactive-qc-preferences".to_owned();
     let errors = validate_scene(&scene).unwrap_err();
     assert_has_kind(&errors, ValidationIssueKind::WrongFormatTag);
 
@@ -2452,7 +2452,7 @@ fn cache_recovery_retains_a_valid_cache_and_reports_no_warnings() {
 #[test]
 fn cache_recovery_file_load_uses_the_same_warnings_and_does_not_mutate_input() {
     let dir = TestDir::new("cache-recovery-load");
-    let path = dir.file("scene.chemproj.json");
+    let path = dir.file("scene.interactive-qc.json");
     let mut scene = base_scene();
     attach_valid_cache(&mut scene);
     let good_text = serialize_scene(&scene).unwrap();
@@ -3399,9 +3399,9 @@ fn injected_replacement_panic_still_cleans_the_owned_temp_file() {
 // nevertheless useful because they pin exactly what the implementation owns
 // before replacement and what the atomic rename has already committed after
 // replacement.
-const INTERRUPT_CHILD_MODE_ENV: &str = "CHEMPROJ_PERSISTENCE_INTERRUPT_MODE";
-const INTERRUPT_CHILD_TARGET_ENV: &str = "CHEMPROJ_PERSISTENCE_INTERRUPT_TARGET";
-const INTERRUPT_CHILD_COUNTER_ENV: &str = "CHEMPROJ_PERSISTENCE_INTERRUPT_COUNTER";
+const INTERRUPT_CHILD_MODE_ENV: &str = "INTERACTIVE_QC_PERSISTENCE_INTERRUPT_MODE";
+const INTERRUPT_CHILD_TARGET_ENV: &str = "INTERACTIVE_QC_PERSISTENCE_INTERRUPT_TARGET";
+const INTERRUPT_CHILD_COUNTER_ENV: &str = "INTERACTIVE_QC_PERSISTENCE_INTERRUPT_COUNTER";
 const INTERRUPT_CHILD_EXIT_CODE: i32 = 73;
 const INTERRUPT_BEFORE_RENAME: &str = "before-rename";
 const INTERRUPT_AFTER_RENAME: &str = "after-rename";
@@ -4058,7 +4058,7 @@ fn preferences_version_and_format_are_enforced() {
     ));
 
     let mut value: serde_json::Value = serde_json::from_str(&text).unwrap();
-    value["format"] = serde_json::json!("chemproj-scene");
+    value["format"] = serde_json::json!("interactive-qc-scene");
     let err = parse_preferences(&value_to_text(&value)).unwrap_err();
     assert!(matches!(err, FormatError::WrongFormat { .. }));
 
@@ -4230,7 +4230,7 @@ fn preferences_write_bytes_are_canonical() {
     let text = serialize_preferences(&AppPreferencesDto::new_defaults()).unwrap();
     let expected = [
         "{",
-        "  \"format\": \"chemproj-preferences\",",
+        "  \"format\": \"interactive-qc-preferences\",",
         "  \"schema_version\": 5,",
         "  \"periodic_table_panel_open\": true,",
         "  \"inspector_panel_open\": true,",
@@ -4948,7 +4948,7 @@ fn unsupported_preferences_versions_are_rejected_before_full_parsing() {
     // Even a future-version file whose shape this build cannot parse at all
     // reports the version problem rather than a confusing structural one.
     let future = r#"{
-        "format": "chemproj-preferences",
+        "format": "interactive-qc-preferences",
         "schema_version": 6,
         "panels": "a shape that does not exist in v5"
     }"#;

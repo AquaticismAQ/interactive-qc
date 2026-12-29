@@ -84,9 +84,9 @@ pub const DATA_PROVENANCE: DataProvenance = DataProvenance {
         license: "Underlying scientific values are republished in the public-domain python-periodictable compilation; consult the publisher for article terms.",
     },
     colors: SourceCitation {
-        id: "chemproj-original-display-palette",
-        title: "chemproj generated element display palette",
-        authors_or_organization: "chemproj data generator",
+        id: "interactive-qc-original-display-palette",
+        title: "interactive-qc generated element display palette",
+        authors_or_organization: "interactive-qc data generator",
         year: 2026,
         version_or_release: "palette-v1",
         url: "local:src/data/generate_periodic_data.py",

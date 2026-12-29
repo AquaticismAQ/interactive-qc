@@ -182,7 +182,7 @@ mod tests {
 
     #[test]
     fn simple_message_is_loaded_from_embedded_fluent_resource() {
-        assert_eq!(tr("app-title"), "chemproj");
+        assert_eq!(tr("app-title"), "interactive-qc");
     }
 
     #[test]
@@ -559,7 +559,7 @@ mod tests {
                 continue;
             }
             position = skip_whitespace(source, position + 1);
-            for prefix in ["crate::", "chemproj::"] {
+            for prefix in ["crate::", "interactive_qc::"] {
                 if source[position..].starts_with(prefix) {
                     position += prefix.len();
                     break;
