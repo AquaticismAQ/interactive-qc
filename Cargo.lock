@@ -3095,7 +3095,7 @@ dependencies = [
 
 [[package]]
 name = "interactive-qc"
-version = "0.2.0"
+version = "0.2.0+build.1"
 dependencies = [
  "bevy",
  "bevy_egui",

@@ -6,7 +6,7 @@ interactive-qc is an experimental Rust desktop application for exploring molecul
 
 ## Windows package
 
-Extract the Windows x86-64 ZIP and run **interactive-qc.exe**. The application opens even if all three backends are missing. The compatibility launcher also starts the adjacent application.
+Extract the Windows x86-64 ZIP into a fresh folder and run **interactive-qc.exe**. This is the only executable in the package. The application opens even if all three backends are missing.
 
 1. Expand **Scene/files/preferences/backend** in the bottom panel, then **Manage components**.
 2. Choose **Install** beside tblite, PySCF, or xTB and confirm the destination. Setup needs internet access. The installer verifies the native archive checksums and installs PySCF into its own Python environment. If needed, the PySCF popup can also install per-user Python 3.12 with winget.
@@ -19,7 +19,7 @@ The application recognizes v0.1 launcher installations and displays recorded pac
 To build a release package from source on Windows, first install the Rust/MSVC toolchain and the tblite development files described below, set `TBLITE_DIR`, then run:
 
 ```powershell
-.\launcher\package-windows.ps1
+.\scripts\package-windows.ps1
 ```
 
 The package appears in `dist\windows-x86_64`; the script leaves an existing package directory untouched. The MSVC build still requires the tblite development files.

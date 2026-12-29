@@ -75,8 +75,6 @@ jobs:
         run: |
           cargo fmt --check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cargo fmt --check --manifest-path launcher/Cargo.toml
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test --locked
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test --locked --lib backend::tblite::tests::real_tblite_probe_reports_native_zero_eight_version -- --ignored --exact
@@ -85,7 +83,7 @@ jobs:
       - name: Build Windows package
         shell: pwsh
         run: |
-          ./launcher/package-windows.ps1
+          ./scripts/package-windows.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Create release archive and checksum
@@ -93,13 +91,13 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $package = 'dist\windows-x86_64'
-          foreach ($file in 'interactive-qc-launcher.exe', 'interactive-qc.exe', 'LICENSE', 'README.md') {
-              if (-not (Test-Path -LiteralPath (Join-Path $package $file) -PathType Leaf)) {
-                  throw "Package is missing $file"
-              }
+          $files = 'interactive-qc.exe', 'LICENSE', 'README.md'
+          $entries = Get-ChildItem -LiteralPath $package -Force
+          if (($entries | Where-Object PSIsContainer) -or (Compare-Object $files $entries.Name)) {
+              throw "Unexpected Windows package contents: $($entries.Name -join ', ')"
           }
           $zip = 'dist\interactive-qc-windows-x86_64.zip'
-          Compress-Archive -Path (Join-Path $package '*') -DestinationPath $zip -CompressionLevel Optimal
+          Compress-Archive -LiteralPath $entries.FullName -DestinationPath $zip -CompressionLevel Optimal
           $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
           $checksumPath = (Resolve-Path $zip).Path + '.sha256'
           [IO.File]::WriteAllText($checksumPath, "$hash  interactive-qc-windows-x86_64.zip`n")
@@ -133,7 +131,7 @@ jobs:
 
           The calculations and simulation behavior have not been scientifically validated. Do not rely on results for predictive or safety-critical use.
 
-          Extract the ZIP and start `interactive-qc.exe`. The application can start without any backend.
+          This build removes the separate launcher. Extract the ZIP into a fresh folder and start `interactive-qc.exe` directly. The application can start without any backend.
 
           - Open **Scene/files/preferences/backend → Manage components** to install or remove tblite, PySCF, or xTB individually. You can also clear the default scene and preferences separately.
           - Save your scene before using **Restart application** to apply a backend switch or package change.

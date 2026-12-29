@@ -1,4 +1,4 @@
-/target
+target/
 /.idea/
 __pycache__/
 *.py[cod]
@@ -9,5 +9,4 @@ __pycache__/
 
 # Local Python environment for the optional PySCF backend
 /.venv-pyscf/
-/launcher/target/
 /dist/
