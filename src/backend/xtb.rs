@@ -845,6 +845,13 @@ fn discover_executable_from_values(
         return Ok(path);
     }
 
+    for root in staged_roots {
+        if let Some(path) = root.parent().and_then(|parent| {
+            super::manage::launcher_install(parent, super::manage::ManagedComponent::Xtb)
+        }) {
+            return Ok(path);
+        }
+    }
     let staged_description = if staged_candidates.is_empty() {
         "no platform local-data directory was available for the staged fallback".to_owned()
     } else {

@@ -5,8 +5,7 @@
 //! invoke `xtb --tblite`, is not xtb-python, and must not be treated as
 //! evidence about any other member of the xTB family. The Rust adapter is
 //! compiled unconditionally, but tblite-rs still links to an externally
-//! installed native library rather than embedding one; builds and runtime
-//! startup therefore require a compatible native tblite installation.
+//! installed native library. Windows MSVC packages delay-load it on first use.
 //!
 //! The native library is a library dependency rather than a subprocess. The
 //! tblite 0.8.0 C API provides no safe cancellation or deadline callback for a
@@ -55,6 +54,298 @@ pub const TBLITE_DEFAULT_MAX_SCF_ITERATIONS: u32 = 250;
 /// default wavefunction temperature as 300 times its embedded Hartree/kelvin
 /// constant; the adapter does not override it.
 pub const TBLITE_DEFAULT_ELECTRONIC_TEMPERATURE_KELVIN: f64 = 300.0;
+
+/// Windows runtime-library preparation for the delay-loaded tblite DLL.
+///
+/// This module performs no tblite FFI. Its checks are intentionally limited to
+/// filesystem discovery and explicit DLL loading so a missing optional
+/// runtime can be reported as [`BackendError::Unavailable`] before the first
+/// delayed import would otherwise terminate the process with an unrecoverable
+/// loader exception.
+#[cfg(windows)]
+mod windows_tblite_runtime {
+    use std::env;
+    use std::ffi::{OsStr, OsString};
+    use std::fs;
+    use std::path::{Path, PathBuf};
+    use std::sync::OnceLock;
+
+    use super::BackendError;
+
+    pub(super) const TBLITE_DIR_ENV: &str = "TBLITE_DIR";
+    pub(super) const TBLITE_WINDOWS_DLL_NAME: &str = "libtblite-0.dll";
+    const MANAGED_FIXED_INSTALL_ROOT: &str = "tblite-0.8.0";
+    const LAUNCHER_GENERATED_INSTALL_PREFIX: &str = "tblite-0.8.0-";
+    const WINDOWS_ARCHIVE_PREFIX_DIRECTORY: &str = "windows-x86_64";
+
+    /// Trusted location selected before the first tblite FFI call.
+    #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+    pub(super) enum RuntimeSource {
+        /// Nonempty `TBLITE_DIR`, which is authoritative and disables fallback.
+        Override,
+        /// The directory containing the running executable, which is already in
+        /// the Windows DLL search order and needs no PATH mutation.
+        ExecutableDirectory,
+        /// A directory already present in the process PATH.
+        Path,
+        /// `<local app data>/interactive-qc/backends/tblite-0.8.0`.
+        ManagedFixed,
+        /// `<local app data>/interactive-qc/backends/tblite-0.8.0-<32 hex digits>`
+        /// as created by the launcher-era PowerShell installer.
+        ManagedLauncher,
+    }
+
+    #[derive(Clone, Debug, Eq, PartialEq)]
+    pub(super) struct RuntimeCandidate {
+        pub(super) dll_path: PathBuf,
+        pub(super) source: RuntimeSource,
+    }
+
+    fn existing_candidate(dll_path: PathBuf, source: RuntimeSource) -> Option<RuntimeCandidate> {
+        dll_path
+            .is_file()
+            .then_some(RuntimeCandidate { dll_path, source })
+    }
+
+    /// Runtime DLL locations accepted for an authoritative `TBLITE_DIR`
+    /// installation prefix. The build-time tblite-sys contract uses the same
+    /// Meson-prefix layout: `<prefix>/lib/libtblite-0.dll` on Windows.
+    pub(super) fn override_dll_candidates(prefix: &Path) -> Vec<PathBuf> {
+        vec![prefix.join("lib").join(TBLITE_WINDOWS_DLL_NAME)]
+    }
+
+    /// DLL candidates in exact PATH entry order. This only constructs paths;
+    /// filesystem probing happens in the injectable discovery function.
+    pub(super) fn path_dll_candidates(path_value: Option<&OsStr>) -> Vec<PathBuf> {
+        path_value
+            .map(|value| {
+                env::split_paths(value)
+                    .filter(|directory| directory.is_absolute())
+                    .map(|directory| directory.join(TBLITE_WINDOWS_DLL_NAME))
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    fn fixed_install_layout_candidates(install_root: &Path) -> Vec<PathBuf> {
+        vec![
+            install_root.join("lib").join(TBLITE_WINDOWS_DLL_NAME),
+            install_root
+                .join(WINDOWS_ARCHIVE_PREFIX_DIRECTORY)
+                .join("lib")
+                .join(TBLITE_WINDOWS_DLL_NAME),
+        ]
+    }
+
+    fn launcher_install_layout_candidates(install_root: &Path) -> Vec<PathBuf> {
+        vec![
+            install_root
+                .join(WINDOWS_ARCHIVE_PREFIX_DIRECTORY)
+                .join("lib")
+                .join(TBLITE_WINDOWS_DLL_NAME),
+            install_root.join("lib").join(TBLITE_WINDOWS_DLL_NAME),
+        ]
+    }
+
+    /// Recognizes the launcher's `NewGuid().ToString('N')` suffix. Restricting
+    /// generated-directory recognition to that exact shape avoids treating an
+    /// unrelated `tblite-0.8.0-*` file or user scratch directory as managed
+    /// runtime evidence.
+    pub(super) fn is_launcher_generated_install_dir_name(name: &OsStr) -> bool {
+        let Some(text) = name.to_str() else {
+            return false;
+        };
+        let Some(suffix) = text.strip_prefix(LAUNCHER_GENERATED_INSTALL_PREFIX) else {
+            return false;
+        };
+        suffix.len() == 32 && suffix.bytes().all(|byte| byte.is_ascii_hexdigit())
+    }
+
+    /// Managed DLL candidates in deterministic trust order: the fixed
+    /// documented root first, then launcher-generated GUID directories in
+    /// sorted order. The fixed root is included even if directory enumeration
+    /// fails, because its candidate paths are fully determined by the root.
+    pub(super) fn managed_dll_candidates_from_dir_names(
+        backends_root: &Path,
+        directory_names: &[OsString],
+    ) -> Vec<PathBuf> {
+        let fixed_root = backends_root.join(MANAGED_FIXED_INSTALL_ROOT);
+        let mut candidates = fixed_install_layout_candidates(&fixed_root);
+
+        let mut generated_roots: Vec<PathBuf> = directory_names
+            .iter()
+            .filter(|name| is_launcher_generated_install_dir_name(name))
+            .map(|name| backends_root.join(name))
+            .collect();
+        generated_roots.sort();
+        generated_roots.dedup();
+        for root in generated_roots {
+            candidates.extend(launcher_install_layout_candidates(&root));
+        }
+        candidates
+    }
+
+    fn managed_directory_names(backends_root: &Path) -> Vec<OsString> {
+        fs::read_dir(backends_root)
+            .map(|entries| {
+                entries
+                    .filter_map(Result::ok)
+                    .map(|entry| entry.file_name())
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// Discovery implementation with injectable environment values. It probes
+    /// only file metadata and never calls tblite FFI, making precedence and
+    /// failure behavior testable without a native runtime.
+    pub(super) fn discover_runtime_from_values(
+        tblite_dir: Option<&OsStr>,
+        executable_dir: Option<&Path>,
+        path_value: Option<&OsStr>,
+        local_app_data: Option<&OsStr>,
+    ) -> Result<RuntimeCandidate, BackendError> {
+        if let Some(value) = tblite_dir
+            && !value.is_empty()
+        {
+            let prefix = PathBuf::from(value);
+            if !prefix.is_absolute() {
+                return Err(BackendError::Unavailable(format!(
+                    "{TBLITE_DIR_ENV} is set to the relative path `{}`; tblite-rs requires an absolute installation prefix. Because an explicit override is authoritative, the executable directory, PATH, and managed installation were not tried",
+                    prefix.display()
+                )));
+            }
+            let override_candidates = override_dll_candidates(&prefix);
+            if let Some(candidate) = override_candidates
+                .iter()
+                .cloned()
+                .find_map(|path| existing_candidate(path, RuntimeSource::Override))
+            {
+                return Ok(candidate);
+            }
+            return Err(BackendError::Unavailable(format!(
+                "{TBLITE_DIR_ENV} is set to `{}`, but none of its accepted runtime DLL candidates [{}] is a regular file. Because an explicit override is authoritative, the executable directory, PATH, and managed installation were not tried",
+                prefix.display(),
+                override_candidates
+                    .iter()
+                    .map(|path| format!("`{}`", path.display()))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )));
+        }
+
+        if let Some(directory) = executable_dir {
+            let dll_path = directory.join(TBLITE_WINDOWS_DLL_NAME);
+            if let Some(candidate) =
+                existing_candidate(dll_path, RuntimeSource::ExecutableDirectory)
+            {
+                return Ok(candidate);
+            }
+        }
+
+        let path_candidates = path_dll_candidates(path_value);
+        if let Some(candidate) = path_candidates
+            .iter()
+            .cloned()
+            .find_map(|path| existing_candidate(path, RuntimeSource::Path))
+        {
+            return Ok(candidate);
+        }
+
+        let managed_backends_root = local_app_data
+            .filter(|value| Path::new(value).is_absolute())
+            .map(|value| Path::new(value).join("interactive-qc").join("backends"));
+        let managed_candidates = managed_backends_root
+            .as_ref()
+            .map(|root| managed_dll_candidates_from_dir_names(root, &managed_directory_names(root)))
+            .unwrap_or_default();
+        if let Some(candidate) = managed_candidates.iter().cloned().find_map(|path| {
+            let source = if path
+                .components()
+                .any(|component| component.as_os_str() == MANAGED_FIXED_INSTALL_ROOT)
+            {
+                RuntimeSource::ManagedFixed
+            } else {
+                RuntimeSource::ManagedLauncher
+            };
+            existing_candidate(path, source)
+        }) {
+            return Ok(candidate);
+        }
+
+        let executable_description = executable_dir
+            .map(|path| format!("`{}`", path.display()))
+            .unwrap_or_else(|| "unavailable".to_owned());
+        let managed_description = managed_backends_root
+            .as_ref()
+            .map(|path| format!("under `{}`", path.display()))
+            .unwrap_or_else(|| "because %LOCALAPPDATA% is unset".to_owned());
+        Err(BackendError::Unavailable(format!(
+            "native tblite runtime `{TBLITE_WINDOWS_DLL_NAME}` was not found in the application executable directory {executable_description}, in {} PATH candidate location(s), or in the managed per-user installation {managed_description}. Set {TBLITE_DIR_ENV} to an absolute tblite 0.8.x installation prefix containing `lib\\{TBLITE_WINDOWS_DLL_NAME}`, or add that library directory to PATH before starting the application. No PySCF, native xtb, or other-backend substitute was attempted",
+            path_candidates.len()
+        )))
+    }
+
+    fn discover_process_runtime() -> Result<RuntimeCandidate, BackendError> {
+        let executable_dir = env::current_exe()
+            .ok()
+            .and_then(|path| path.parent().map(Path::to_path_buf));
+        discover_runtime_from_values(
+            env::var_os(TBLITE_DIR_ENV).as_deref(),
+            executable_dir.as_deref(),
+            env::var_os("PATH").as_deref(),
+            env::var_os("LOCALAPPDATA").as_deref(),
+        )
+    }
+
+    use libloading::os::windows::{
+        LOAD_LIBRARY_SEARCH_DEFAULT_DIRS, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR, Library,
+    };
+
+    fn load_runtime(path: &Path) -> Result<Library, BackendError> {
+        let load_error = |detail: String| {
+            BackendError::Unavailable(format!(
+                "Could not load native tblite at `{}`: {detail}",
+                path.display()
+            ))
+        };
+        let path = fs::canonicalize(path).map_err(|error| load_error(error.to_string()))?;
+        // The selected native backend is executable code. Resolve its dependencies
+        // beside the DLL and in standard Windows locations. Keep its handle alive
+        // so MSVC's delayed import resolves the same module by basename.
+        let library = unsafe {
+            Library::load_with_flags(
+                &path,
+                LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS,
+            )
+        }
+        .map_err(|error| load_error(error.to_string()))?;
+        unsafe { library.get::<unsafe extern "C" fn() -> i32>(b"tblite_get_version") }
+            .map_err(|error| load_error(error.to_string()))?;
+        Ok(library)
+    }
+
+    pub(super) fn prepare_tblite_runtime() -> Result<(), BackendError> {
+        static RUNTIME: OnceLock<Result<Library, BackendError>> = OnceLock::new();
+        RUNTIME
+            .get_or_init(|| load_runtime(&discover_process_runtime()?.dll_path))
+            .as_ref()
+            .map(|_| ())
+            .map_err(Clone::clone)
+    }
+}
+
+#[cfg(windows)]
+fn prepare_native_runtime() -> Result<(), BackendError> {
+    windows_tblite_runtime::prepare_tblite_runtime()
+}
+
+/// Non-Windows builds use the platform linker/loader contract directly and are
+/// not optional-runtime delay-load targets in this implementation.
+#[cfg(not(windows))]
+fn prepare_native_runtime() -> Result<(), BackendError> {
+    Ok(())
+}
 
 // tblite's GFN parameterization covers elements through radon, but this
 // adapter further rejects Ce-Yb below: the f-in-core approximation makes the
@@ -342,6 +633,7 @@ mod implementation {
     }
 
     fn native_version_string() -> Result<String, BackendError> {
+        prepare_native_runtime()?;
         let (major, minor, patch) = ::tblite::version().map_err(|error| {
             BackendError::Unavailable(format!(
                 "tblite-rs could not load or validate the native tblite library: {error}"
@@ -356,6 +648,7 @@ mod implementation {
     }
 
     fn native_probe(version: &str) -> Result<(), BackendError> {
+        prepare_native_runtime()?;
         // Constructing a minimal real GFN2 calculator exercises native library
         // loading, version validation, structure construction and method
         // parameter initialization without claiming a scientific calculation.
@@ -505,6 +798,7 @@ mod implementation {
         }
 
         fn probe(&self) -> Result<BackendDescriptor, BackendError> {
+            prepare_native_runtime()?;
             let version = native_version_string()?;
             native_probe(&version)?;
             Ok(BackendDescriptor::new(
@@ -653,6 +947,181 @@ mod tests {
             symbol,
             Position::new(x, y, zpos).unwrap(),
         )
+    }
+
+    #[cfg(windows)]
+    mod windows_runtime_discovery_tests {
+        use std::env;
+        use std::ffi::OsString;
+        use std::fs;
+        use std::path::{Path, PathBuf};
+
+        use super::super::windows_tblite_runtime::{
+            RuntimeSource, discover_runtime_from_values, managed_dll_candidates_from_dir_names,
+            override_dll_candidates, path_dll_candidates,
+        };
+        use crate::backend::BackendError;
+
+        const DLL: &str = "libtblite-0.dll";
+        const GUID_A: &str = "tblite-0.8.0-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        const GUID_B: &str = "tblite-0.8.0-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+
+        fn write_dummy_dll(path: &Path) {
+            fs::create_dir_all(path.parent().expect("test DLL path has a parent")).unwrap();
+            fs::write(path, b"fixture only; never loaded").unwrap();
+        }
+
+        #[test]
+        fn override_uses_only_the_meson_prefix_lib_layout() {
+            assert_eq!(
+                override_dll_candidates(Path::new(r"C:\tblite-prefix")),
+                vec![Path::new(r"C:\tblite-prefix").join("lib").join(DLL)]
+            );
+        }
+
+        #[test]
+        fn path_candidates_preserve_exact_path_entry_order() {
+            let first = PathBuf::from(r"C:\first");
+            let second = PathBuf::from(r"D:\second");
+            let path_value = env::join_paths([
+                first.clone(),
+                PathBuf::new(),
+                PathBuf::from("relative"),
+                second.clone(),
+            ])
+            .unwrap();
+            assert_eq!(
+                path_dll_candidates(Some(&path_value)),
+                vec![first.join(DLL), second.join(DLL)]
+            );
+        }
+
+        #[test]
+        fn fixed_managed_root_precedes_sorted_launcher_guid_layouts() {
+            let backends = Path::new(r"C:\users\example\AppData\Local\interactive-qc\backends");
+            let names = vec![
+                OsString::from("tblite-0.8.0-not-a-launcher-guid"),
+                OsString::from(GUID_B),
+                OsString::from(GUID_A),
+                OsString::from("unrelated"),
+            ];
+            let candidates = managed_dll_candidates_from_dir_names(backends, &names);
+            let fixed = backends.join("tblite-0.8.0");
+            let guid_a = backends.join(GUID_A);
+            let guid_b = backends.join(GUID_B);
+            assert_eq!(
+                candidates,
+                vec![
+                    fixed.join("lib").join(DLL),
+                    fixed.join("windows-x86_64").join("lib").join(DLL),
+                    guid_a.join("windows-x86_64").join("lib").join(DLL),
+                    guid_a.join("lib").join(DLL),
+                    guid_b.join("windows-x86_64").join("lib").join(DLL),
+                    guid_b.join("lib").join(DLL),
+                ]
+            );
+        }
+
+        #[test]
+        fn authoritative_override_wins_over_path_and_missing_override_disables_fallback() {
+            let temp = tempfile::tempdir().unwrap();
+            let override_prefix = temp.path().join("override-prefix");
+            let override_dll = override_prefix.join("lib").join(DLL);
+            let path_dir = temp.path().join("path-lib");
+            let path_dll = path_dir.join(DLL);
+            write_dummy_dll(&override_dll);
+            write_dummy_dll(&path_dll);
+            let path_value = env::join_paths([path_dir]).unwrap();
+
+            let selected = discover_runtime_from_values(
+                Some(override_prefix.as_os_str()),
+                None,
+                Some(&path_value),
+                None,
+            )
+            .unwrap();
+            assert_eq!(selected.source, RuntimeSource::Override);
+            assert_eq!(selected.dll_path, override_dll);
+
+            let missing_prefix = temp.path().join("missing-prefix");
+            let error = discover_runtime_from_values(
+                Some(missing_prefix.as_os_str()),
+                None,
+                Some(&path_value),
+                None,
+            )
+            .unwrap_err();
+            assert!(matches!(error, BackendError::Unavailable(_)));
+            assert!(error.to_string().contains("authoritative"));
+        }
+
+        #[test]
+        fn executable_directory_wins_over_path_when_no_override_is_set() {
+            let temp = tempfile::tempdir().unwrap();
+            let executable_dir = temp.path().join("app-dir");
+            let executable_dll = executable_dir.join(DLL);
+            let path_dir = temp.path().join("path-lib");
+            write_dummy_dll(&executable_dll);
+            write_dummy_dll(&path_dir.join(DLL));
+            let path_value = env::join_paths([path_dir]).unwrap();
+
+            let selected =
+                discover_runtime_from_values(None, Some(&executable_dir), Some(&path_value), None)
+                    .unwrap();
+            assert_eq!(selected.source, RuntimeSource::ExecutableDirectory);
+            assert_eq!(selected.dll_path, executable_dll);
+        }
+
+        #[test]
+        fn launcher_guid_managed_install_is_discovered_below_local_app_data() {
+            let temp = tempfile::tempdir().unwrap();
+            let local_app_data = temp.path().join("local-app-data");
+            let dll = local_app_data
+                .join("interactive-qc")
+                .join("backends")
+                .join(GUID_A)
+                .join("windows-x86_64")
+                .join("lib")
+                .join(DLL);
+            write_dummy_dll(&dll);
+
+            let selected =
+                discover_runtime_from_values(None, None, None, Some(local_app_data.as_os_str()))
+                    .unwrap();
+            assert_eq!(selected.source, RuntimeSource::ManagedLauncher);
+            assert_eq!(selected.dll_path, dll);
+        }
+
+        #[test]
+        fn fixed_managed_install_is_preferred_over_launcher_guid_install() {
+            let temp = tempfile::tempdir().unwrap();
+            let local_app_data = temp.path().join("local-app-data");
+            let backends = local_app_data.join("interactive-qc").join("backends");
+            let fixed_dll = backends.join("tblite-0.8.0").join("lib").join(DLL);
+            let launcher_dll = backends
+                .join(GUID_B)
+                .join("windows-x86_64")
+                .join("lib")
+                .join(DLL);
+            write_dummy_dll(&fixed_dll);
+            write_dummy_dll(&launcher_dll);
+
+            let selected =
+                discover_runtime_from_values(None, None, None, Some(local_app_data.as_os_str()))
+                    .unwrap();
+            assert_eq!(selected.source, RuntimeSource::ManagedFixed);
+            assert_eq!(selected.dll_path, fixed_dll);
+        }
+
+        #[test]
+        fn missing_runtime_is_an_honest_unavailable_error() {
+            let error = discover_runtime_from_values(None, None, None, None).unwrap_err();
+            assert!(matches!(error, BackendError::Unavailable(_)));
+            let message = error.to_string();
+            assert!(message.contains("libtblite-0.dll"));
+            assert!(message.contains("TBLITE_DIR"));
+            assert!(message.contains("No PySCF, native xtb, or other-backend substitute"));
+        }
     }
 
     #[test]
@@ -963,6 +1432,46 @@ mod tests {
     fn compiled_adapter_constructs_without_probing_native_library() {
         let backend = TbliteBackend::new();
         assert_eq!(backend.kind(), BackendKind::Tblite);
+    }
+
+    // A fresh process exercises the real delay-loader and isolates the OnceLock
+    // from other tests. Neither the parent PATH nor its tblite override survives.
+    #[cfg(all(windows, target_env = "msvc"))]
+    #[test]
+    fn unavailable_tblite_is_recoverable_in_a_fresh_process() {
+        const CHILD: &str = "INTERACTIVE_QC_TEST_MISSING_TBLITE";
+        if std::env::var_os(CHILD).is_some() {
+            let backend = TbliteBackend::new();
+            assert!(matches!(backend.probe(), Err(BackendError::Unavailable(_))));
+            let request = SinglePointRequest::new(vec![atom(1, 1, "H", 0.0, 0.0, 0.0)], 0, 2);
+            assert!(matches!(
+                backend
+                    .calculate_single_point(&request, &std::sync::atomic::AtomicBool::new(false)),
+                Err(BackendError::Unavailable(_))
+            ));
+            return;
+        }
+
+        let dir = tempfile::tempdir().unwrap();
+        let name = std::thread::current().name().unwrap().to_owned();
+        for invalid_dll in [false, true] {
+            let mut command = std::process::Command::new(std::env::current_exe().unwrap());
+            command
+                .args(["--exact", &name])
+                .current_dir(dir.path())
+                .env(CHILD, "1")
+                .env_remove("TBLITE_DIR")
+                .env("LOCALAPPDATA", dir.path())
+                .env("PATH", dir.path());
+            if invalid_dll {
+                std::fs::create_dir(dir.path().join("lib")).unwrap();
+                std::fs::write(dir.path().join("lib/libtblite-0.dll"), b"invalid").unwrap();
+                command.env("TBLITE_DIR", dir.path());
+            }
+            let result = command.output().unwrap();
+            assert!(result.status.success(), "{result:?}");
+            assert!(String::from_utf8_lossy(&result.stdout).contains("1 passed"));
+        }
     }
 
     /// Opt-in native smoke test for a host with a complete tblite runtime.

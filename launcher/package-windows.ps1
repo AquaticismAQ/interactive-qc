@@ -19,7 +19,7 @@ try {
     Copy-Item -LiteralPath 'launcher\target\release\interactive-qc-launcher.exe' -Destination (Join-Path $destination 'interactive-qc-launcher.exe')
     Copy-Item -LiteralPath 'LICENSE' -Destination $destination
     Copy-Item -LiteralPath 'README.md' -Destination $destination
-    Write-Host "Package created at $destination. Start interactive-qc-launcher.exe."
+    Write-Host "Package created at $destination. Start interactive-qc.exe."
 } finally {
     Pop-Location
 }

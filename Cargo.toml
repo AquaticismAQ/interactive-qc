@@ -1,6 +1,6 @@
 [package]
 name = "interactive-qc"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "GPL-2.0-only"
 
@@ -19,6 +19,9 @@ tempfile = "3.23.0"
 tblite = "0.2.0"
 thiserror = "2.0.12"
 unic-langid = "0.9.6"
+
+[target.'cfg(windows)'.dependencies]
+libloading = "0.8"
 
 [profile.dev]
 opt-level = 1

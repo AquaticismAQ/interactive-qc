@@ -4,11 +4,17 @@ interactive-qc is an experimental Rust desktop application for exploring molecul
 
 **The calculations and simulation behavior have not been scientifically validated.** Do not rely on results for predictive or safety-critical use.
 
-## Windows launcher
+## Windows package
 
-In a Windows x86-64 package, run **interactive-qc-launcher.exe**. It checks the required tblite library and offers to install it, then checks PySCF and xTB and offers to install either. You can skip the optional backends and install them on a later launch. Setup requires internet access and installs managed files under `%LOCALAPPDATA%\interactive-qc\backends`. The launcher verifies pinned native archive checksums before extraction; PySCF is installed with pip in an isolated environment. If Python is missing, it can offer a per-user Python 3.12 installation through Windows Package Manager (winget).
+Extract the Windows x86-64 ZIP and run **interactive-qc.exe**. The application opens even if all three backends are missing. The compatibility launcher also starts the adjacent application.
 
-Keep `interactive-qc.exe` alongside the launcher. The launcher sets runtime paths and starts that application. Nonempty `TBLITE_DIR`, `INTERACTIVE_QC_PYSCF_PYTHON`, and `INTERACTIVE_QC_XTB_EXE` environment variables remain authoritative; fix or unset an incorrect override before launching. The launcher is Windows x86-64 only. It runs its bundled PowerShell setup from a uniquely named script in the temporary directory. Backend availability checks do not establish scientific accuracy.
+1. Expand **Scene/files/preferences/backend** in the bottom panel, then **Manage components**.
+2. Choose **Install** beside tblite, PySCF, or xTB and confirm the destination. Setup needs internet access. The installer verifies the native archive checksums and installs PySCF into its own Python environment. If needed, the PySCF popup can also install per-user Python 3.12 with winget.
+3. Choose a backend in scene preferences, then use **Restart application**. Save any scene edits you want to keep before confirming. A completed install or removal also offers a restart. After restart, check the backend status for the result of its runtime probe.
+
+**Remove** deletes the selected managed package under `%LOCALAPPDATA%\interactive-qc\backends`. To remove an active backend, select a different backend and restart first. The separate **Default scene and preferences** action lists the two files it deletes. Custom scenes, other backends, and separately installed Python stay in place. Saving a scene or changing preferences can recreate the default files.
+
+The application recognizes v0.1 launcher installations and displays recorded packages as external. To remove a launcher-era installation, use its original installation folder. Explicit `TBLITE_DIR`, `INTERACTIVE_QC_PYSCF_PYTHON`, and `INTERACTIVE_QC_XTB_EXE` overrides continue to take precedence. Correct or unset an invalid override before starting the application again from the updated environment. If a separate PySCF environment appears under PATH, set `INTERACTIVE_QC_PYSCF_PYTHON` to its interpreter to use it.
 
 To build a release package from source on Windows, first install the Rust/MSVC toolchain and the tblite development files described below, set `TBLITE_DIR`, then run:
 
@@ -16,7 +22,7 @@ To build a release package from source on Windows, first install the Rust/MSVC t
 .\launcher\package-windows.ps1
 ```
 
-The package appears in `dist\windows-x86_64`; the script leaves an existing package directory untouched. Building still requires tblite even though the launcher itself is independent of it.
+The package appears in `dist\windows-x86_64`; the script leaves an existing package directory untouched. The MSVC build still requires the tblite development files.
 
 ## Prerequisites
 
@@ -77,7 +83,7 @@ cargo test --all-targets
 cargo run --bin interactive-qc
 ```
 
-In the application's scene preferences, choose the quantum backend and restart the application to apply the choice. Selecting a backend does not install or validate it. Check the in-app backend status after restart. If a backend is unavailable, verify the paths, versions, native dependencies, and environment in the launching terminal; there is no automatic fallback to another backend. If the executable fails to load a tblite DLL on Windows, check that its `lib` directory and its dependent DLLs are on `PATH` in that terminal.
+In the application's scene preferences, choose the quantum backend and restart the application to apply the choice. Selecting a backend does not install or validate it. Check the in-app backend status after restart. If a backend is unavailable, verify the paths, versions, native dependencies, and environment in the launching terminal; there is no automatic fallback to another backend. If the tblite probe fails on Windows, verify the selected library and its dependencies or install the managed bundle.
 
 A successful build, backend probe, or test run does not establish scientific correctness. Platform-specific packaging and setup have not been fully verified.
 

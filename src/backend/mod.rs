@@ -13,6 +13,7 @@
 
 pub mod connectivity;
 pub mod element_support;
+pub mod manage;
 pub mod probe;
 pub(crate) mod process;
 pub mod pyscf;

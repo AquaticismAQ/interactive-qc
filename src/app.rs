@@ -1,3 +1,6 @@
+mod packages;
+use packages::PackageManager;
+
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -132,6 +135,8 @@ pub fn run() {
         .init_resource::<PreferencesAutosaveState>()
         .init_resource::<BackendSelectionResource>()
         .init_resource::<BackendProbeLauncher>()
+        .init_resource::<BackendRestartLauncher>()
+        .init_resource::<PackageManager>()
         .init_resource::<ViewportRect>()
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             close_when_requested: false,
@@ -156,6 +161,8 @@ pub fn run() {
         .add_systems(
             Update,
             (
+                packages::poll_package_operation,
+                process_backend_restart_requests,
                 handle_window_close_requests,
                 poll_backend_probe,
                 drain_manual_bond_reanalysis_messages,
@@ -513,6 +520,55 @@ impl BackendProbeLauncher {
     }
 }
 
+type BackendRestartSpawnFn = dyn Fn() -> Result<(), String> + Send + Sync + 'static;
+
+/// Injectable replacement-process launcher. Production spawns the current
+/// executable; lifecycle tests substitute a recording or failing closure so
+/// the restart/close state machine can be exercised without creating a real
+/// process. A successful spawn is only a precursor to closing this process —
+/// it is not evidence that the replacement finished startup or probed a
+/// backend.
+#[derive(Resource, Clone)]
+struct BackendRestartLauncher {
+    spawn: Arc<BackendRestartSpawnFn>,
+}
+
+impl Default for BackendRestartLauncher {
+    fn default() -> Self {
+        Self {
+            spawn: Arc::new(spawn_replacement_process),
+        }
+    }
+}
+
+impl BackendRestartLauncher {
+    fn spawn_replacement(&self) -> Result<(), String> {
+        (self.spawn)()
+    }
+}
+
+fn spawn_replacement_process() -> Result<(), String> {
+    let executable = std::env::current_exe().map_err(|error| {
+        tr_args(
+            "app-backend-restart-current-executable-could-not-be-determined",
+            &crate::i18n_args!("error" => error.to_string()),
+        )
+    })?;
+    let executable_path = executable.display().to_string();
+    std::process::Command::new(&executable)
+        .spawn()
+        .map(|_| ())
+        .map_err(|error| {
+            tr_args(
+                "app-backend-restart-replacement-process-could-not-start",
+                &crate::i18n_args!(
+                    "path" => executable_path,
+                    "error" => error.to_string(),
+                ),
+            )
+        })
+}
+
 /// Startup-fixed backend runtime state. `Probing` means discovery/probe work is
 /// running on a detached worker thread and no availability claim exists yet.
 /// `Available` keeps the exact descriptor next to the worker coordinator so the
@@ -835,6 +891,14 @@ struct ShellUiState {
     // restart-required, this is decoupled from `BackendSelectionResource`,
     // which records what the running process actually uses.
     pending_backend: BackendKind,
+    // Explicit in-GUI confirmation gate for starting a replacement process.
+    // Neither flag is itself a close request: `backend_restart_confirmed` is
+    // consumed by the restart system, which sets `exit_confirmed` only after
+    // the replacement process has actually spawned.
+    pending_backend_restart_confirmation: bool,
+    backend_restart_confirmed: bool,
+    packages_changed: bool,
+    package_busy: bool,
     // xTB-specific numerical preference expressed for the next process start.
     // `None` is exact provenance for no `--etemp` flag, distinct from an
     // explicit `--etemp 300` even though the pinned default is also 300 K.
@@ -923,6 +987,10 @@ impl Default for ShellUiState {
             backlog_rejection_active: false,
             manual_bond_reanalysis_terminal_notice: None,
             pending_backend: BackendKind::default(),
+            pending_backend_restart_confirmation: false,
+            backend_restart_confirmed: false,
+            packages_changed: false,
+            package_busy: false,
             pending_xtb_electronic_temperature_override_kelvin: None,
             total_multiplicity_editor: None,
         }
@@ -2133,6 +2201,49 @@ fn apply_preferences_to_shell(preferences: &AppPreferencesDto, state: &mut Shell
     normalized_unsupported
 }
 
+fn backend_restart_action_enabled(state: &ShellUiState, active: BackendKind) -> bool {
+    !state.package_busy && (state.pending_backend != active || state.packages_changed)
+}
+
+/// Opens the restart confirmation only when the current pending/active pair
+/// still requires one. Returns whether the popup state changed.
+fn open_backend_restart_confirmation(state: &mut ShellUiState, active: BackendKind) -> bool {
+    if !backend_restart_action_enabled(state, active) {
+        return false;
+    }
+    state.pending_backend_restart_confirmation = true;
+    state.control_notice = Some(tr("app-backend-restart-confirmation-required").to_owned());
+    true
+}
+
+/// Consumes the popup's affirmative button. The actual process spawn is
+/// deferred to `process_backend_restart_requests` so that side effects remain
+/// injectable and testable through the world/schedule harness rather than
+/// being coupled to egui widget construction.
+fn confirm_backend_restart(state: &mut ShellUiState, active: BackendKind) -> bool {
+    if !state.pending_backend_restart_confirmation {
+        return false;
+    }
+    state.pending_backend_restart_confirmation = false;
+    if !backend_restart_action_enabled(state, active) {
+        state.control_notice =
+            Some(tr("app-backend-restart-not-needed-pending-backend-matches-active").to_owned());
+        return false;
+    }
+    state.backend_restart_confirmed = true;
+    true
+}
+
+fn cancel_backend_restart_confirmation(state: &mut ShellUiState) -> bool {
+    if !state.pending_backend_restart_confirmation {
+        return false;
+    }
+    state.pending_backend_restart_confirmation = false;
+    state.control_notice =
+        Some(tr("app-backend-restart-cancelled-process-and-scene-left-unchanged").to_owned());
+    true
+}
+
 /// The restart-required warning shown when the pending backend preference
 /// differs from the backend the running process actually uses, or `None` when
 /// they agree. Factored pure so the condition and copy stay unit-testable.
@@ -2467,6 +2578,61 @@ fn setup_scene(
     });
 }
 
+fn persist_restart_backend(shell: &ShellUiState, path: &Path) -> Result<(), String> {
+    let mut preferences = match load_preferences_file(path) {
+        Ok(saved) => saved,
+        Err(_) if !path.try_exists().map_err(|error| error.to_string())? => {
+            AppPreferencesDto::new_defaults()
+        }
+        Err(error) => return Err(error.to_string()),
+    };
+    let next = preferences_from_shell(shell);
+    preferences.quantum_backend = next.quantum_backend;
+    preferences.xtb_electronic_temperature_override_kelvin =
+        next.xtb_electronic_temperature_override_kelvin;
+    ensure_parent_directory(path)?;
+    save_preferences_file(path, &preferences).map_err(|error| error.to_string())
+}
+
+/// Consumes an explicitly confirmed backend-restart request. The replacement
+/// process is spawned first; only a successful spawn is allowed to enter the
+/// existing primary-window close path. A spawn failure is surfaced verbatim as
+/// UI state and leaves `exit_confirmed` untouched, so it cannot by itself close
+/// the application.
+fn process_backend_restart_requests(
+    mut shell: ResMut<ShellUiState>,
+    backend_selection: Res<BackendSelectionResource>,
+    restart_launcher: Res<BackendRestartLauncher>,
+) {
+    if !shell.backend_restart_confirmed {
+        return;
+    }
+    shell.backend_restart_confirmed = false;
+    shell.pending_backend_restart_confirmation = false;
+
+    if !backend_restart_action_enabled(&shell, backend_selection.active) {
+        shell.control_notice =
+            Some(tr("app-backend-restart-not-needed-pending-backend-matches-active").to_owned());
+        return;
+    }
+
+    if shell.pending_backend != backend_selection.active
+        && let Err(error) = persist_restart_backend(&shell, Path::new(&default_preferences_path()))
+    {
+        shell.control_notice = Some(error);
+        return;
+    }
+    match restart_launcher.spawn_replacement() {
+        Ok(()) => {
+            shell.exit_confirmed = true;
+            shell.pending_exit_confirmation = false;
+        }
+        Err(error) => {
+            shell.control_notice = Some(error);
+        }
+    }
+}
+
 fn handle_window_close_requests(
     mut commands: Commands,
     mut close_requests: MessageReader<WindowCloseRequested>,
@@ -2476,6 +2642,14 @@ fn handle_window_close_requests(
 ) {
     for window in closing_windows.iter() {
         commands.entity(window).despawn();
+    }
+
+    if shell.package_busy {
+        if shell.exit_confirmed || close_requests.read().count() != 0 {
+            shell.exit_confirmed = false;
+            shell.control_notice = Some(tr("package-busy").to_owned());
+        }
+        return;
     }
 
     if shell.exit_confirmed {
@@ -2690,6 +2864,8 @@ fn viewport_input(
             shell.persistence_notice = Some(
                 tr("app-viewport-input-exit-cancelled-current-scene-left-unchanged").to_owned(),
             );
+        } else if shell.pending_backend_restart_confirmation {
+            cancel_backend_restart_confirmation(shell.as_mut());
         } else if shell.pending_scene_clear_confirmation {
             shell.pending_scene_clear_confirmation = false;
             shell.control_notice =
@@ -9306,6 +9482,24 @@ fn scene_preferences_backend_controls(
                 response.on_hover_text(tr("app-scene-preferences-backend-saved-pending-preference-applies-restart-selection-does"));
             }
         }
+        let restart_enabled =
+            backend_restart_action_enabled(state, backend_selection.active);
+        let restart_button = ui
+            .add_enabled(
+                restart_enabled,
+                egui::Button::new(tr("app-backend-restart-restart-application")),
+            )
+            .on_hover_text(tr("app-backend-restart-start-replacement-process-hover"));
+        if !restart_enabled {
+            restart_button.clone().on_disabled_hover_text(if state.package_busy {
+                tr("package-busy")
+            } else {
+                tr("app-backend-restart-unavailable-pending-backend-matches-active")
+            });
+        }
+        if restart_button.clicked() {
+            open_backend_restart_confirmation(state, backend_selection.active);
+        }
         ui.label(tr_args("app-scene-preferences-backend-pending-backend-next-restart", &crate::i18n_args!("value" => (state.pending_backend.display_name()).to_string())));
     });
 
@@ -9423,6 +9617,7 @@ fn show_bottom_bar_notices(
 }
 
 fn shell_ui(
+    mut packages: ResMut<PackageManager>,
     mut contexts: EguiContexts,
     resources: ShellUiResources,
     windows: Query<&Window, With<PrimaryWindow>>,
@@ -9527,6 +9722,7 @@ fn shell_ui(
                         backend_selection.as_ref(),
                         placement_active,
                     );
+                    packages.controls(ui, &backend, &mut state);
                 });
 
                     ui.separator();
@@ -9620,6 +9816,53 @@ fn shell_ui(
             state.pending_scene_clear_confirmation = false;
             state.control_notice =
                 Some(tr("app-scene-clear-cancelled-scene-left-unchanged").to_owned());
+        }
+    }
+
+    packages.confirmation(ctx, &mut state);
+
+    if state.pending_backend_restart_confirmation {
+        let pending_backend = state.pending_backend;
+        let active_backend = backend_selection.active;
+        let has_unsaved_changes = state.scene_dirty;
+        let mut confirm_restart = false;
+        let mut cancel_restart = false;
+        let response = egui::Modal::new(egui::Id::new("backend-restart")).show(ctx, |ui| {
+            ui.set_max_width(440.0);
+            ui.heading(tr("app-backend-restart-confirm-title"));
+            ui.label(tr_args(
+                "app-backend-restart-confirm-description",
+                &crate::i18n_args!(
+                    "pending" => (pending_backend.display_name()).to_string(),
+                    "active" => (active_backend.display_name()).to_string(),
+                ),
+            ));
+            ui.label(tr("app-backend-restart-confirm-behavior"));
+            if has_unsaved_changes {
+                ui.label(tr("app-backend-restart-confirm-unsaved-scene-changes"));
+            }
+            ui.horizontal(|ui| {
+                if ui
+                    .button(tr(
+                        "app-backend-restart-confirm-start-replacement-and-restart",
+                    ))
+                    .clicked()
+                {
+                    confirm_restart = true;
+                }
+                if ui
+                    .button(tr("app-backend-restart-cancel-restart"))
+                    .clicked()
+                {
+                    cancel_restart = true;
+                }
+            });
+        });
+        if confirm_restart {
+            confirm_backend_restart(state.as_mut(), active_backend);
+        }
+        if cancel_restart || response.should_close() {
+            cancel_backend_restart_confirmation(state.as_mut());
         }
     }
 
@@ -10398,6 +10641,87 @@ mod tests {
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
     use std::thread;
     use std::time::Duration;
+
+    #[test]
+    fn backend_restart_requires_a_change_and_explicit_confirmation() {
+        let active = BackendKind::Pyscf;
+        let mut state = ShellUiState::default();
+        assert!(!open_backend_restart_confirmation(&mut state, active));
+        state.pending_backend = BackendKind::Xtb;
+        assert!(open_backend_restart_confirmation(&mut state, active));
+        assert!(cancel_backend_restart_confirmation(&mut state));
+        assert!(!confirm_backend_restart(&mut state, active));
+        assert!(open_backend_restart_confirmation(&mut state, active));
+        state.pending_backend = active;
+        assert!(!confirm_backend_restart(&mut state, active));
+        state.packages_changed = true;
+        assert!(open_backend_restart_confirmation(&mut state, active));
+        assert!(confirm_backend_restart(&mut state, active));
+        state.package_busy = true;
+        assert!(!backend_restart_action_enabled(&state, active));
+    }
+
+    #[test]
+    fn restart_persists_backend_to_startup_file_preserving_other_preferences() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("startup.json");
+        let mut saved = AppPreferencesDto::new_defaults();
+        saved.startup_notice_dismissed = true;
+        save_preferences_file(&path, &saved).unwrap();
+        let shell = ShellUiState {
+            pending_backend: BackendKind::Tblite,
+            ..Default::default()
+        };
+        persist_restart_backend(&shell, &path).unwrap();
+        let next = load_preferences_file(&path).unwrap();
+        assert_eq!(next.quantum_backend, "tblite");
+        assert!(next.startup_notice_dismissed);
+    }
+
+    #[test]
+    fn package_restart_closes_only_after_replacement_starts() {
+        for success in [false, true] {
+            let mut app = App::new();
+            let window = app.world_mut().spawn(PrimaryWindow).id();
+            app.add_message::<WindowCloseRequested>()
+                .insert_resource(ShellUiState {
+                    packages_changed: true,
+                    backend_restart_confirmed: true,
+                    ..Default::default()
+                })
+                .init_resource::<BackendSelectionResource>()
+                .insert_resource(BackendRestartLauncher {
+                    spawn: Arc::new(move || {
+                        if success {
+                            Ok(())
+                        } else {
+                            Err("spawn failed".into())
+                        }
+                    }),
+                })
+                .add_systems(
+                    Update,
+                    (
+                        process_backend_restart_requests,
+                        handle_window_close_requests,
+                    )
+                        .chain(),
+                );
+            app.update();
+            assert_eq!(app.world().get::<ClosingWindow>(window).is_some(), success);
+            if !success {
+                assert_eq!(
+                    app.world()
+                        .resource::<ShellUiState>()
+                        .control_notice
+                        .as_deref(),
+                    Some("spawn failed")
+                );
+            }
+            app.update();
+            assert_eq!(app.world().get_entity(window).is_err(), success);
+        }
+    }
 
     #[test]
     fn startup_notice_preference_controls_next_launch() {

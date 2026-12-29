@@ -1195,6 +1195,14 @@ fn discover_python_executable(
         }
     }
 
+    for data_dir in data_dirs {
+        if let Some(path) = super::manage::launcher_install(
+            &data_dir.join("backends"),
+            super::manage::ManagedComponent::Pyscf,
+        ) {
+            return Ok(path);
+        }
+    }
     Err(BackendError::Unavailable(format!(
         "per-user PySCF backend installation is unavailable for pinned version {PYSCF_PINNED_VERSION}: {}",
         problems.join("; ")

@@ -79,6 +79,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test --locked
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked --lib backend::tblite::tests::real_tblite_probe_reports_native_zero_eight_version -- --ignored --exact
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build Windows package
         shell: pwsh
@@ -131,7 +133,11 @@ jobs:
 
           The calculations and simulation behavior have not been scientifically validated. Do not rely on results for predictive or safety-critical use.
 
-          Run `interactive-qc-launcher.exe` and keep `interactive-qc.exe` beside it. The launcher can install the required tblite runtime and optional PySCF/xTB backends. Backend availability does not establish scientific accuracy.
+          Extract the ZIP and start `interactive-qc.exe`. The application can start without any backend.
+
+          - Open **Scene/files/preferences/backend → Manage components** to install or remove tblite, PySCF, or xTB individually. You can also clear the default scene and preferences separately.
+          - Save your scene before using **Restart application** to apply a backend switch or package change.
+          - Existing v0.1 launcher packages are recognized as external and left in place.
           '@
               gh release create $tag $zip $checksum --repo $env:GITHUB_REPOSITORY --title "interactive-qc $tag" --notes $notes --verify-tag
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
