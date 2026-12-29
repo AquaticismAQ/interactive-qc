@@ -1,0 +1,138 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  TBLITE_ARCHIVE_URL: https://github.com/choutkaj/tblite-rs/releases/download/v0.2.0/tblite-0.8.0-windows-x86_64.tar.gz
+  TBLITE_ARCHIVE_SHA256: 53bf159185800a9b2bdde80f27896d7e0507c01eec6cda489cdf016a35a310f7
+
+jobs:
+  windows-x64:
+    name: Windows x86-64
+    runs-on: windows-2022
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out sha256 source
+        shell: pwsh
+        run: |
+          git init --object-format=sha256 .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git remote add origin "https://github.com/$env:GITHUB_REPOSITORY.git"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $refspec = "+$($env:GITHUB_REF):$($env:GITHUB_REF)"
+          git -c protocol.version=2 fetch --no-tags --prune --depth=1 origin $refspec
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git checkout --detach $env:GITHUB_REF
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install Rust
+        shell: pwsh
+        run: |
+          rustup toolchain install stable-x86_64-pc-windows-msvc --profile minimal --component rustfmt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          rustup default stable-x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Download pinned tblite development bundle
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'tblite-dev'
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+          $archive = Join-Path $root 'tblite.tar.gz'
+          Invoke-WebRequest -UseBasicParsing -Uri $env:TBLITE_ARCHIVE_URL -OutFile $archive
+          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $env:TBLITE_ARCHIVE_SHA256.ToLowerInvariant()) {
+              throw "tblite checksum mismatch: expected $env:TBLITE_ARCHIVE_SHA256, got $actual"
+          }
+          & (Join-Path $env:SystemRoot 'System32\tar.exe') -xzf $archive -C $root
+          if ($LASTEXITCODE -ne 0) { throw 'Could not extract the tblite development bundle.' }
+          $prefix = Join-Path $root 'windows-x86_64'
+          if (-not (Test-Path -LiteralPath (Join-Path $prefix 'include\tblite.h') -PathType Leaf)) {
+              throw "tblite headers are missing from $prefix"
+          }
+          if (-not (Test-Path -LiteralPath (Join-Path $prefix 'lib\tblite.lib') -PathType Leaf)) {
+              throw "tblite MSVC import library is missing from $prefix"
+          }
+          "TBLITE_DIR=$prefix" >> $env:GITHUB_ENV
+          "$prefix\lib" >> $env:GITHUB_PATH
+
+      - name: Run formatting checks and tests
+        shell: pwsh
+        run: |
+          cargo fmt --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo fmt --check --manifest-path launcher/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build Windows package
+        shell: pwsh
+        run: |
+          ./launcher/package-windows.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Create release archive and checksum
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = 'dist\windows-x86_64'
+          foreach ($file in 'interactive-qc-launcher.exe', 'interactive-qc.exe', 'LICENSE', 'README.md') {
+              if (-not (Test-Path -LiteralPath (Join-Path $package $file) -PathType Leaf)) {
+                  throw "Package is missing $file"
+              }
+          }
+          $zip = 'dist\interactive-qc-windows-x86_64.zip'
+          Compress-Archive -Path (Join-Path $package '*') -DestinationPath $zip -CompressionLevel Optimal
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          $checksumPath = (Resolve-Path $zip).Path + '.sha256'
+          [IO.File]::WriteAllText($checksumPath, "$hash  interactive-qc-windows-x86_64.zip`n")
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: interactive-qc-windows-x86_64
+          path: |
+            dist/interactive-qc-windows-x86_64.zip
+            dist/interactive-qc-windows-x86_64.zip.sha256
+          if-no-files-found: error
+
+      - name: Publish tag release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = $env:GITHUB_REF_NAME
+          $zip = 'dist\interactive-qc-windows-x86_64.zip'
+          $checksum = 'dist\interactive-qc-windows-x86_64.zip.sha256'
+          gh release view $tag --repo $env:GITHUB_REPOSITORY > $null 2>&1
+          if ($LASTEXITCODE -eq 0) {
+              gh release upload $tag $zip $checksum --repo $env:GITHUB_REPOSITORY --clobber
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+              $notes = @'
+          Experimental Windows x86-64 build of interactive-qc.
+
+          The calculations and simulation behavior have not been scientifically validated. Do not rely on results for predictive or safety-critical use.
+
+          Run `interactive-qc-launcher.exe` and keep `interactive-qc.exe` beside it. The launcher can install the required tblite runtime and optional PySCF/xTB backends. Backend availability does not establish scientific accuracy.
+          '@
+              gh release create $tag $zip $checksum --repo $env:GITHUB_REPOSITORY --title "interactive-qc $tag" --notes $notes --verify-tag
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
